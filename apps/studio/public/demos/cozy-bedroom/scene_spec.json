@@ -1,0 +1,687 @@
+{
+  "schema_version": "scene_spec.v1",
+  "room_type": "hotel_room",
+  "room_layout": {
+    "bounds": {
+      "x_min": -1.9,
+      "x_max": 1.9,
+      "y_min": 0,
+      "y_max": 4.5,
+      "z_min": 0,
+      "z_max": 3.0
+    },
+    "openings": [
+      {
+        "wall_idx": 2,
+        "kind": "window",
+        "u_min": 1.9,
+        "u_max": 3.2,
+        "z_min": 0.8,
+        "z_max": 2.85,
+        "mullion_grid": "1x2"
+      }
+    ],
+    "polygon_xy_m": [
+      [
+        -1.9,
+        0.0
+      ],
+      [
+        1.9,
+        0.0
+      ],
+      [
+        1.9,
+        4.5
+      ],
+      [
+        -1.9,
+        4.5
+      ]
+    ],
+    "window_recess_m": 0.24
+  },
+  "camera": {
+    "image_width": 2048,
+    "image_height": 1365,
+    "fx_px": 1365.3333333333333,
+    "fy_px": 1365.3333333333333,
+    "cx_px": 1024.0,
+    "cy_px": 682.5,
+    "lens_mm_36": 22.0,
+    "hfov_deg": 78.5788,
+    "matrix_world": [
+      [
+        0.9500712020760375,
+        0.008715825740151527,
+        -0.3119114383402132,
+        -0.98
+      ],
+      [
+        -0.31203318891712994,
+        0.026537738074491217,
+        -0.9497004988269178,
+        0.42
+      ],
+      [
+        0.0,
+        0.9996098152977276,
+        0.02793236761255638,
+        1.38
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "wall_indices": {
+      "left_wall": 3,
+      "right_wall": 1,
+      "back_wall": 2
+    }
+  },
+  "surfaces": {
+    "wall_0": {
+      "material_kind": "white_plaster",
+      "color_hex": "#9F9597"
+    },
+    "wall_south": {
+      "material_kind": "white_plaster",
+      "color_hex": "#9F9597"
+    },
+    "wall_1": {
+      "material_kind": "white_plaster",
+      "color_hex": "#9F9597"
+    },
+    "wall_east": {
+      "material_kind": "white_plaster",
+      "color_hex": "#9F9597"
+    },
+    "wall_2": {
+      "material_kind": "white_plaster",
+      "color_hex": "#9F9597"
+    },
+    "wall_north": {
+      "material_kind": "white_plaster",
+      "color_hex": "#9F9597"
+    },
+    "wall_3": {
+      "material_kind": "white_plaster",
+      "color_hex": "#9F9597"
+    },
+    "wall_west": {
+      "material_kind": "white_plaster",
+      "color_hex": "#9F9597"
+    },
+    "floor": {
+      "material_kind": "carpet",
+      "color_hex": "#797073"
+    },
+    "ceiling": {
+      "material_kind": "white_plaster",
+      "color_hex": "#F5EFE6"
+    },
+    "window_frame": {
+      "frame_color_hex": "#EAE5DC",
+      "mullion_grid": "1x2",
+      "recess_m": 0.24
+    }
+  },
+  "walkability_precheck": {
+    "walkable_area_m2": 8.44,
+    "longest_unobstructed_path_m": 4.795,
+    "ok": true
+  },
+  "furniture": [
+    {
+      "id": "bed",
+      "category": "bed",
+      "asset_tier": "hard_surface_bpy",
+      "support_type": "floor",
+      "support_target_id": null,
+      "dims_local_m": [
+        1.8,
+        2.1,
+        1.16
+      ],
+      "position_world_m": [
+        0.83,
+        2.55,
+        0.0
+      ],
+      "yaw_deg": -90.0,
+      "snapped_wall": "wall_1",
+      "primary_color_hex": "#f3f1ee",
+      "secondary_color_hex": "#3d2b38",
+      "frame_color_hex": "#2c242a",
+      "accent_color_hex": "#6c426f",
+      "pattern": "solid",
+      "parted_sides": false,
+      "pillow_count": 2,
+      "elevation_m": 0.0,
+      "view_index": 0,
+      "style_notes": "double bed with crisp white duvet",
+      "raw_anchor_world_m": [
+        0.2434,
+        3.4493,
+        0.35
+      ],
+      "raw_depth_m": 3.491,
+      "bbox_uv": [
+        0.177,
+        0.589,
+        0.947,
+        1.0
+      ],
+      "constraints_applied": [
+        "floor_grounding",
+        "wall_snap:wall_1"
+      ],
+      "asset_path": "assets/meshy/c5052532c2206140/3f3d7bd8f6bd/model.glb",
+      "asset_provider": "meshy"
+    },
+    {
+      "id": "tv_cabinet",
+      "category": "tv_cabinet",
+      "asset_tier": "hard_surface_bpy",
+      "support_type": "floor",
+      "support_target_id": null,
+      "dims_local_m": [
+        0.8,
+        0.55,
+        0.88
+      ],
+      "position_world_m": [
+        -1.61,
+        2.5,
+        0.0
+      ],
+      "yaw_deg": -90.0,
+      "snapped_wall": "wall_3",
+      "primary_color_hex": "#251f22",
+      "secondary_color_hex": "#251f22",
+      "frame_color_hex": "#251f22",
+      "accent_color_hex": "#251f22",
+      "pattern": "solid",
+      "parted_sides": false,
+      "pillow_count": 2,
+      "elevation_m": 0.0,
+      "view_index": 0,
+      "style_notes": "tall dark wood dresser / media cabinet",
+      "raw_anchor_world_m": [
+        -1.7128,
+        2.8176,
+        0.9465
+      ],
+      "raw_depth_m": 3.202,
+      "bbox_uv": [
+        0.007,
+        0.543,
+        0.134,
+        0.993
+      ],
+      "constraints_applied": [
+        "floor_grounding",
+        "wall_snap:wall_3"
+      ]
+    },
+    {
+      "id": "chair",
+      "category": "chair",
+      "asset_tier": "hard_surface_bpy",
+      "support_type": "floor",
+      "support_target_id": null,
+      "dims_local_m": [
+        0.64,
+        0.66,
+        0.8
+      ],
+      "position_world_m": [
+        -0.26,
+        3.92,
+        0.0
+      ],
+      "yaw_deg": -165.0,
+      "snapped_wall": null,
+      "primary_color_hex": "#f0ece6",
+      "secondary_color_hex": "#f0ece6",
+      "frame_color_hex": "#dedad4",
+      "accent_color_hex": "#f0ece6",
+      "pattern": "solid",
+      "parted_sides": false,
+      "pillow_count": 2,
+      "elevation_m": 0.0,
+      "view_index": 0,
+      "style_notes": "upholstered armless slipper chair in off-white fabric",
+      "raw_anchor_world_m": [
+        -0.5231,
+        4.1685,
+        0.0
+      ],
+      "raw_depth_m": 4.212,
+      "bbox_uv": [
+        0.354,
+        0.655,
+        0.468,
+        0.835
+      ],
+      "constraints_applied": [
+        "floor_grounding",
+        "aabb_separated"
+      ],
+      "asset_path": "assets/meshy/3d7eb3d3dab17ee5/966e748ec6b8/model.glb",
+      "asset_provider": "meshy"
+    },
+    {
+      "id": "nightstand",
+      "category": "nightstand",
+      "asset_tier": "hard_surface_bpy",
+      "support_type": "floor",
+      "support_target_id": null,
+      "dims_local_m": [
+        0.46,
+        0.46,
+        0.48
+      ],
+      "position_world_m": [
+        1.64,
+        3.92,
+        0.0
+      ],
+      "yaw_deg": 90.0,
+      "snapped_wall": "wall_1",
+      "primary_color_hex": "#2c242a",
+      "secondary_color_hex": "#2c242a",
+      "frame_color_hex": "#2c242a",
+      "accent_color_hex": "#2c242a",
+      "pattern": "solid",
+      "parted_sides": false,
+      "pillow_count": 2,
+      "elevation_m": 0.0,
+      "view_index": 0,
+      "style_notes": "low dark-wood bedside table",
+      "raw_anchor_world_m": [
+        0.2079,
+        4.1609,
+        0.5525
+      ],
+      "raw_depth_m": 4.109,
+      "bbox_uv": [
+        0.49,
+        0.744,
+        0.575,
+        0.803
+      ],
+      "constraints_applied": [
+        "floor_grounding",
+        "wall_snap:wall_1",
+        "aabb_separated"
+      ]
+    },
+    {
+      "id": "side_table",
+      "category": "coffee_table",
+      "asset_tier": "hard_surface_bpy",
+      "support_type": "floor",
+      "support_target_id": null,
+      "dims_local_m": [
+        0.42,
+        0.36,
+        0.44
+      ],
+      "position_world_m": [
+        -0.3,
+        3.3,
+        0.0
+      ],
+      "yaw_deg": -165.0,
+      "snapped_wall": null,
+      "primary_color_hex": "#3B323A",
+      "secondary_color_hex": "#2A2329",
+      "frame_color_hex": "#2c242a",
+      "accent_color_hex": "#2c242a",
+      "pattern": "solid",
+      "parted_sides": false,
+      "pillow_count": 2,
+      "elevation_m": 0.0,
+      "view_index": 0,
+      "style_notes": "small dark side table stool",
+      "raw_anchor_world_m": [
+        -0.6233,
+        4.1632,
+        0.0
+      ],
+      "raw_depth_m": 4.221,
+      "bbox_uv": [
+        0.342,
+        0.768,
+        0.453,
+        0.836
+      ],
+      "constraints_applied": [
+        "floor_grounding",
+        "aabb_separated"
+      ]
+    },
+    {
+      "id": "floor_lamp",
+      "category": "floor_lamp",
+      "asset_tier": "hard_surface_bpy",
+      "support_type": "floor",
+      "support_target_id": null,
+      "dims_local_m": [
+        0.4,
+        0.4,
+        1.52
+      ],
+      "position_world_m": [
+        0.65,
+        4.1,
+        0.0
+      ],
+      "yaw_deg": 180.0,
+      "snapped_wall": "wall_2",
+      "primary_color_hex": "#f5f3ee",
+      "secondary_color_hex": "#252124",
+      "frame_color_hex": "#252124",
+      "accent_color_hex": "#f5f3ee",
+      "pattern": "solid",
+      "parted_sides": false,
+      "pillow_count": 2,
+      "elevation_m": 0.0,
+      "view_index": 0,
+      "style_notes": "standing floor lamp with flared shade",
+      "raw_anchor_world_m": [
+        0.0178,
+        4.1517,
+        1.1539
+      ],
+      "raw_depth_m": 3.991,
+      "bbox_uv": [
+        0.471,
+        0.481,
+        0.535,
+        0.783
+      ],
+      "constraints_applied": [
+        "floor_grounding",
+        "wall_snap:wall_2",
+        "aabb_separated"
+      ]
+    },
+    {
+      "id": "wall_art_2",
+      "category": "wall_art",
+      "asset_tier": "hard_surface_bpy",
+      "support_type": "wall_mount",
+      "support_target_id": null,
+      "dims_local_m": [
+        0.58,
+        0.04,
+        0.58
+      ],
+      "position_world_m": [
+        1.865,
+        2.38,
+        1.78
+      ],
+      "yaw_deg": 90.0,
+      "snapped_wall": "wall_1",
+      "primary_color_hex": "#f2eee9",
+      "secondary_color_hex": "#422b28",
+      "frame_color_hex": "#422b28",
+      "accent_color_hex": "#332f30",
+      "pattern": "artwork",
+      "parted_sides": false,
+      "pillow_count": 2,
+      "elevation_m": 1.45,
+      "view_index": 0,
+      "style_notes": "framed black-and-white circular landscape print",
+      "raw_anchor_world_m": [
+        1.7178,
+        2.9904,
+        1.7469
+      ],
+      "raw_depth_m": 3.3,
+      "bbox_uv": [
+        0.823,
+        0.323,
+        0.991,
+        0.579
+      ],
+      "constraints_applied": [
+        "wall_snap:wall_1",
+        "wall_mount:wall_1"
+      ]
+    },
+    {
+      "id": "wall_art_1",
+      "category": "wall_art",
+      "asset_tier": "hard_surface_bpy",
+      "support_type": "wall_mount",
+      "support_target_id": null,
+      "dims_local_m": [
+        0.58,
+        0.04,
+        0.58
+      ],
+      "position_world_m": [
+        1.865,
+        3.22,
+        1.78
+      ],
+      "yaw_deg": 90.0,
+      "snapped_wall": "wall_1",
+      "primary_color_hex": "#f2eee9",
+      "secondary_color_hex": "#422b28",
+      "frame_color_hex": "#422b28",
+      "accent_color_hex": "#332f30",
+      "pattern": "artwork",
+      "parted_sides": false,
+      "pillow_count": 2,
+      "elevation_m": 1.45,
+      "view_index": 0,
+      "style_notes": "framed black-and-white circular photography print",
+      "raw_anchor_world_m": [
+        1.348,
+        4.1691,
+        1.8295
+      ],
+      "raw_depth_m": 4.22,
+      "bbox_uv": [
+        0.672,
+        0.354,
+        0.778,
+        0.554
+      ],
+      "constraints_applied": [
+        "wall_snap:wall_1",
+        "wall_mount:wall_1"
+      ]
+    },
+    {
+      "id": "curtain_left",
+      "category": "curtain",
+      "asset_tier": "soft_textile_bpy",
+      "support_type": "window_trim",
+      "support_target_id": null,
+      "dims_local_m": [
+        2.3,
+        0.08,
+        2.97
+      ],
+      "position_world_m": [
+        -0.65,
+        4.41,
+        0.01
+      ],
+      "yaw_deg": 180.0,
+      "snapped_wall": "wall_2",
+      "primary_color_hex": "#6F5D63",
+      "secondary_color_hex": "#573d4a",
+      "frame_color_hex": "#573d4a",
+      "accent_color_hex": "#573d4a",
+      "pattern": "solid",
+      "parted_sides": true,
+      "pillow_count": 2,
+      "elevation_m": 0.05,
+      "opening_width_m": 1.3,
+      "curtain_flanks_m": [
+        0.85,
+        0.59
+      ],
+      "view_index": 0,
+      "style_notes": "floor-length pleated mauve-purple drape on left",
+      "raw_anchor_world_m": [
+        -1.7432,
+        3.6429,
+        1.8968
+      ],
+      "raw_depth_m": 3.892,
+      "bbox_uv": [
+        0.086,
+        0.0,
+        0.237,
+        0.912
+      ],
+      "constraints_applied": [
+        "window_trim:wall_2"
+      ]
+    },
+    {
+      "id": "tv",
+      "category": "tv",
+      "asset_tier": "hard_surface_bpy",
+      "support_type": "surface",
+      "support_target_id": "tv_cabinet",
+      "dims_local_m": [
+        0.55,
+        0.15,
+        0.45
+      ],
+      "position_world_m": [
+        -1.61,
+        2.5,
+        0.88
+      ],
+      "yaw_deg": -90.0,
+      "snapped_wall": null,
+      "primary_color_hex": "#c8c5c0",
+      "secondary_color_hex": "#1a1a1a",
+      "frame_color_hex": "#c8c5c0",
+      "accent_color_hex": "#c8c5c0",
+      "pattern": "solid",
+      "parted_sides": false,
+      "pillow_count": 2,
+      "elevation_m": 1.1,
+      "view_index": 0,
+      "style_notes": "compact flat screen TV with silver bezel",
+      "raw_anchor_world_m": [
+        -1.7119,
+        2.863,
+        1.6976
+      ],
+      "raw_depth_m": 3.186,
+      "bbox_uv": [
+        0.026,
+        0.378,
+        0.126,
+        0.554
+      ],
+      "constraints_applied": [
+        "surface_mount:tv_cabinet"
+      ]
+    },
+    {
+      "id": "table_lamp",
+      "category": "table_lamp",
+      "asset_tier": "hard_surface_bpy",
+      "support_type": "surface",
+      "support_target_id": "nightstand",
+      "dims_local_m": [
+        0.22,
+        0.22,
+        0.42
+      ],
+      "position_world_m": [
+        1.64,
+        3.92,
+        0.48
+      ],
+      "yaw_deg": 90.0,
+      "snapped_wall": null,
+      "primary_color_hex": "#f5f3ee",
+      "secondary_color_hex": "#c5c1bc",
+      "frame_color_hex": "#c5c1bc",
+      "accent_color_hex": "#f5f3ee",
+      "pattern": "solid",
+      "parted_sides": false,
+      "pillow_count": 2,
+      "elevation_m": 0.48,
+      "view_index": 0,
+      "style_notes": "small conical white lampshade with chrome stem",
+      "raw_anchor_world_m": [
+        0.3863,
+        4.1577,
+        0.7976
+      ],
+      "raw_depth_m": 4.067,
+      "bbox_uv": [
+        0.539,
+        0.648,
+        0.589,
+        0.783
+      ],
+      "constraints_applied": [
+        "surface_mount:nightstand"
+      ]
+    },
+    {
+      "id": "book",
+      "category": "book",
+      "asset_tier": "hard_surface_bpy",
+      "support_type": "surface",
+      "support_target_id": "side_table",
+      "dims_local_m": [
+        0.28,
+        0.22,
+        0.03
+      ],
+      "position_world_m": [
+        -0.3,
+        3.3,
+        0.44
+      ],
+      "yaw_deg": -171.11,
+      "snapped_wall": null,
+      "primary_color_hex": "#d5cfc5",
+      "secondary_color_hex": "#3d323b",
+      "frame_color_hex": "#d5cfc5",
+      "accent_color_hex": "#3d323b",
+      "pattern": "artwork",
+      "parted_sides": false,
+      "pillow_count": 2,
+      "elevation_m": 0.42,
+      "view_index": 0,
+      "style_notes": "open magazine or illustrated book on side table",
+      "raw_anchor_world_m": [
+        -0.5826,
+        4.1649,
+        0.5002
+      ],
+      "raw_depth_m": 4.162,
+      "bbox_uv": [
+        0.36,
+        0.768,
+        0.443,
+        0.819
+      ],
+      "constraints_applied": [
+        "surface_mount:side_table"
+      ]
+    }
+  ],
+  "quality_applied": "hero"
+}

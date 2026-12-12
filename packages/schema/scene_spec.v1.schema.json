@@ -1,0 +1,143 @@
+{
+  "$defs": {
+    "Furniture": {
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "pattern": "^[a-zA-Z0-9_-]{1,96}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "category": {
+          "minLength": 1,
+          "title": "Category",
+          "type": "string"
+        },
+        "position_world_m": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Position World M",
+          "type": "array"
+        },
+        "dims_local_m": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Dims Local M",
+          "type": "array"
+        },
+        "yaw_deg": {
+          "title": "Yaw Deg",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "category",
+        "position_world_m",
+        "dims_local_m",
+        "yaw_deg"
+      ],
+      "title": "Furniture",
+      "type": "object"
+    },
+    "RoomLayout": {
+      "additionalProperties": true,
+      "properties": {
+        "polygon_xy_m": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 3,
+          "title": "Polygon Xy M",
+          "type": "array"
+        },
+        "bounds": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Bounds",
+          "type": "object"
+        }
+      },
+      "required": [
+        "polygon_xy_m",
+        "bounds"
+      ],
+      "title": "RoomLayout",
+      "type": "object"
+    }
+  },
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "const": "scene_spec.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "room_layout": {
+      "$ref": "#/$defs/RoomLayout"
+    },
+    "camera": {
+      "additionalProperties": true,
+      "title": "Camera",
+      "type": "object"
+    },
+    "furniture": {
+      "items": {
+        "$ref": "#/$defs/Furniture"
+      },
+      "title": "Furniture",
+      "type": "array"
+    },
+    "surfaces": {
+      "additionalProperties": true,
+      "title": "Surfaces",
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "room_layout",
+    "camera",
+    "furniture",
+    "surfaces"
+  ],
+  "title": "Scene",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

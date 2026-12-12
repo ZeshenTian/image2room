@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[studio,dev]"
+
+      - name: Run Python unit & contract tests
+        run: pytest -q
+
+      - name: Run OSS hygiene & license isolation audit
+        run: python scripts/audit_oss_hygiene.py --root . --public-tree
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build Web Studio
+        run: |
+          npm --prefix apps/studio install --no-audit --no-fund
+          npm --prefix apps/studio run build

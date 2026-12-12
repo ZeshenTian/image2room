@@ -1,0 +1,11 @@
+Source Collection: Ramada Hotel Twin Suite (4-View Multi-Angle Interior Photos)
+Source Platform: Wikimedia Commons (CC0 1.0 Universal)
+Source Category/Author Page: https://commons.wikimedia.org/wiki/User:HuiDongXLW_RMDa
+Author: HuiDongXLW_RMDa
+License: CC0 1.0 Universal (Public Domain Dedication)
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+Views:
+  - view_01_beds.jpg: SHA256=d6a87d826c9db81f3cd7ada9bf3557c73d9b063d02543c508b7a7724661bfbe0
+  - view_02_paintings.jpg: SHA256=d8ea460225026f4397e2a0641ba0c84c6ef8e6fa030254913ae0154cf7b6a23d
+  - view_03_balcony_desk.jpg: SHA256=2ba76467dc1110638010956afc941fab17f9f198b4101c40a8a6bd73e30330f6
+  - view_04_tv_entryway.jpg: SHA256=534e95464395942ec571e945c3b310966350b9b8f6377fad6ca6fff9619225c1

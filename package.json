@@ -1,0 +1,14 @@
+{
+  "name": "image2room",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Turn indoor photos into lightweight (<4 MB), editable, 60 FPS WebGL 3D rooms with dual baked lightmaps.",
+  "scripts": {
+    "studio:dev": "npm --prefix apps/studio run dev",
+    "studio:build": "npm --prefix apps/studio run build",
+    "e2e": "node apps/studio/e2e/studio.spec.mjs",
+    "audit:oss": ".venv/bin/python scripts/audit_oss_hygiene.py",
+    "test:py": ".venv/bin/pytest -q",
+    "verify:all": "npm run test:py && npm run audit:oss && npm run studio:build && npm run e2e && bash scripts/prepare_public_release.sh --dry-run"
+  }
+}

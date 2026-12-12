@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "format": "WEBP",
+  "elapsed_sec": 2.13,
+  "exported_meshes": 17,
+  "out_glb": "raw.glb",
+  "bytes": 2875216,
+  "camera_main": {
+    "pos": [
+      -0.98,
+      1.38,
+      -0.42
+    ],
+    "fwd": [
+      0.31191,
+      -0.02793,
+      -0.9497
+    ],
+    "fov_v_deg": 57.21
+  }
+}

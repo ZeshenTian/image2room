@@ -1,0 +1,22 @@
+# Dependencies & build artifacts
+node_modules/
+dist/
+.venv/
+.venv-metric/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+
+# Local runtime & QA outputs
+artifacts/
+.handoff/
+docs/research/
+*.log
+*.blend1
+*.exr
+.DS_Store
+
+# Environment secrets (commit only .env.example)
+.env
+.env.*
+!.env.example

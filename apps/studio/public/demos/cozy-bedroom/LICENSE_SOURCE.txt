@@ -1,0 +1,8 @@
+Source File: File:Hotel bedroom windows (Unsplash).jpg
+Source Page: https://commons.wikimedia.org/wiki/File:Hotel_bedroom_windows_(Unsplash).jpg
+Original Download URL: https://upload.wikimedia.org/wikipedia/commons/2/28/Hotel_bedroom_windows_%28Unsplash%29.jpg
+Author: Markus Spiske (Unsplash: https://unsplash.com/@markusspiske)
+License: CC0 1.0 Universal (Public Domain Dedication)
+License URL: https://creativecommons.org/publicdomain/zero/1.0/
+Original SHA256: 42213b291e85d4e1a45a9ecfe3bd6f53ec2afc3981b50a7bd5444ee7678e56bb
+Demo Copy (cozy_bedroom_cc0.jpg, 2048x1365) SHA256: 649faac0de2bc091a8e097a5c92d394b546d4d6571cb94a6b9b54bcea9481cc2

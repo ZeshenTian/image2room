@@ -1,0 +1,278 @@
+{
+  "$defs": {
+    "Add": {
+      "additionalProperties": false,
+      "properties": {
+        "op": {
+          "const": "add",
+          "title": "Op",
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/Furniture"
+        }
+      },
+      "required": [
+        "op",
+        "value"
+      ],
+      "title": "Add",
+      "type": "object"
+    },
+    "Furniture": {
+      "additionalProperties": true,
+      "properties": {
+        "id": {
+          "pattern": "^[a-zA-Z0-9_-]{1,96}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "category": {
+          "minLength": 1,
+          "title": "Category",
+          "type": "string"
+        },
+        "position_world_m": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Position World M",
+          "type": "array"
+        },
+        "dims_local_m": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Dims Local M",
+          "type": "array"
+        },
+        "yaw_deg": {
+          "title": "Yaw Deg",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "category",
+        "position_world_m",
+        "dims_local_m",
+        "yaw_deg"
+      ],
+      "title": "Furniture",
+      "type": "object"
+    },
+    "Move": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-zA-Z0-9_-]{1,96}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "op": {
+          "const": "move",
+          "title": "Op",
+          "type": "string"
+        },
+        "value": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Value",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "op",
+        "value"
+      ],
+      "title": "Move",
+      "type": "object"
+    },
+    "Recolor": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-zA-Z0-9_-]{1,96}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "op": {
+          "const": "recolor",
+          "title": "Op",
+          "type": "string"
+        },
+        "value": {
+          "pattern": "^#[a-fA-F0-9]{6}$",
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "op",
+        "value"
+      ],
+      "title": "Recolor",
+      "type": "object"
+    },
+    "Remove": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-zA-Z0-9_-]{1,96}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "op": {
+          "const": "remove",
+          "title": "Op",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "op"
+      ],
+      "title": "Remove",
+      "type": "object"
+    },
+    "Resize": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-zA-Z0-9_-]{1,96}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "op": {
+          "const": "resize",
+          "title": "Op",
+          "type": "string"
+        },
+        "value": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Value",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "op",
+        "value"
+      ],
+      "title": "Resize",
+      "type": "object"
+    },
+    "Rotate": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-zA-Z0-9_-]{1,96}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "op": {
+          "const": "rotate",
+          "title": "Op",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "op",
+        "value"
+      ],
+      "title": "Rotate",
+      "type": "object"
+    }
+  },
+  "items": {
+    "discriminator": {
+      "mapping": {
+        "add": "#/$defs/Add",
+        "move": "#/$defs/Move",
+        "recolor": "#/$defs/Recolor",
+        "remove": "#/$defs/Remove",
+        "resize": "#/$defs/Resize",
+        "rotate": "#/$defs/Rotate"
+      },
+      "propertyName": "op"
+    },
+    "oneOf": [
+      {
+        "$ref": "#/$defs/Move"
+      },
+      {
+        "$ref": "#/$defs/Resize"
+      },
+      {
+        "$ref": "#/$defs/Rotate"
+      },
+      {
+        "$ref": "#/$defs/Recolor"
+      },
+      {
+        "$ref": "#/$defs/Remove"
+      },
+      {
+        "$ref": "#/$defs/Add"
+      }
+    ]
+  },
+  "type": "array",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

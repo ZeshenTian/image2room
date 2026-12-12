@@ -1,0 +1,736 @@
+{
+  "schema_version": "scene_spec.v1",
+  "room_type": "living_room",
+  "room_layout": {
+    "bounds": {
+      "x_min": -1.8,
+      "x_max": 1.8,
+      "y_min": 0,
+      "y_max": 4.3,
+      "z_min": 0,
+      "z_max": 2.6
+    },
+    "openings": [
+      {
+        "wall_idx": 2,
+        "kind": "window",
+        "u_min": 1.25,
+        "u_max": 3.35,
+        "z_min": 0.9,
+        "z_max": 2.25,
+        "mullion_grid": "4x1"
+      }
+    ],
+    "polygon_xy_m": [
+      [
+        -1.8,
+        0.0
+      ],
+      [
+        1.8,
+        0.0
+      ],
+      [
+        1.8,
+        4.3
+      ],
+      [
+        -1.8,
+        4.3
+      ]
+    ],
+    "window_recess_m": 0.3
+  },
+  "camera": {
+    "image_width": 5346,
+    "image_height": 3568,
+    "fx_px": 3192.75,
+    "fy_px": 3192.75,
+    "cx_px": 2673.0,
+    "cy_px": 1784.0,
+    "lens_mm_36": 21.5,
+    "hfov_deg": 79.8728,
+    "matrix_world": [
+      [
+        0.9811237547370657,
+        0.012075153594696722,
+        -0.19300354545009413,
+        -0.52
+      ],
+      [
+        -0.19338091397716078,
+        0.06126364691427014,
+        -0.9792091644159187,
+        0.85
+      ],
+      [
+        0.0,
+        0.9980485740846625,
+        0.06244232352797162,
+        1.26
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "wall_indices": {
+      "left_wall": 3,
+      "right_wall": 1,
+      "back_wall": 2
+    }
+  },
+  "surfaces": {
+    "wall_0": {
+      "material_kind": "white_plaster",
+      "color_hex": "#f5f3ee"
+    },
+    "wall_south": {
+      "material_kind": "white_plaster",
+      "color_hex": "#f5f3ee"
+    },
+    "wall_1": {
+      "material_kind": "white_plaster",
+      "color_hex": "#f5f3ee"
+    },
+    "wall_east": {
+      "material_kind": "white_plaster",
+      "color_hex": "#f5f3ee"
+    },
+    "wall_2": {
+      "material_kind": "white_plaster",
+      "color_hex": "#f5f3ee"
+    },
+    "wall_north": {
+      "material_kind": "white_plaster",
+      "color_hex": "#f5f3ee"
+    },
+    "wall_3": {
+      "material_kind": "white_plaster",
+      "color_hex": "#f5f3ee"
+    },
+    "wall_west": {
+      "material_kind": "white_plaster",
+      "color_hex": "#f5f3ee"
+    },
+    "floor": {
+      "material_kind": "herringbone",
+      "color_hex": "#b68c5c"
+    },
+    "ceiling": {
+      "material_kind": "white_plaster",
+      "color_hex": "#faf9f6"
+    },
+    "window_frame": {
+      "frame_color_hex": "#ffffff",
+      "mullion_grid": "4x1",
+      "recess_m": 0.3
+    }
+  },
+  "walkability_precheck": {
+    "walkable_area_m2": 7.005,
+    "longest_unobstructed_path_m": 3.824,
+    "ok": true
+  },
+  "furniture": [
+    {
+      "id": "sofa_blue",
+      "category": "sofa",
+      "asset_tier": "hard_surface_bpy",
+      "support_type": "floor",
+      "support_target_id": null,
+      "dims_local_m": [
+        1.95,
+        0.88,
+        0.78
+      ],
+      "position_world_m": [
+        -1.345,
+        2.4618,
+        0.0
+      ],
+      "yaw_deg": -90.0,
+      "snapped_wall": "wall_3",
+      "primary_color_hex": "#0b4c8a",
+      "secondary_color_hex": "#083a6b",
+      "frame_color_hex": "#9c6d42",
+      "accent_color_hex": "#0b4c8a",
+      "pattern": "solid",
+      "parted_sides": false,
+      "pillow_count": 2,
+      "elevation_m": 0.0,
+      "view_index": 0,
+      "style_notes": "tapered wood legs",
+      "raw_anchor_world_m": [
+        -1.6262,
+        2.9176,
+        0.7881
+      ],
+      "raw_depth_m": 3.274,
+      "bbox_uv": [
+        0.0,
+        0.521,
+        0.258,
+        1.0
+      ],
+      "constraints_applied": [
+        "floor_grounding",
+        "wall_snap:wall_3"
+      ],
+      "asset_path": "assets/meshy/c6c5a97875bffd48/6e46b47ca159/model.glb",
+      "asset_provider": "meshy"
+    },
+    {
+      "id": "tv_cabinet_credenza",
+      "category": "tv_cabinet",
+      "asset_tier": "hard_surface_bpy",
+      "support_type": "floor",
+      "support_target_id": null,
+      "dims_local_m": [
+        2.48,
+        0.44,
+        0.5
+      ],
+      "position_world_m": [
+        1.565,
+        2.94,
+        0.0
+      ],
+      "yaw_deg": 90.0,
+      "snapped_wall": "wall_1",
+      "primary_color_hex": "#f5f5f4",
+      "secondary_color_hex": "#ededeb",
+      "frame_color_hex": "#ffffff",
+      "accent_color_hex": "#ffffff",
+      "pattern": "solid",
+      "parted_sides": false,
+      "pillow_count": 2,
+      "elevation_m": 0.22,
+      "view_index": 0,
+      "style_notes": "wall-hung modular white cabinet with handleless doors",
+      "raw_anchor_world_m": [
+        1.3214,
+        3.9772,
+        0.6604
+      ],
+      "raw_depth_m": 4.118,
+      "bbox_uv": [
+        0.545,
+        0.562,
+        1.0,
+        1.0
+      ],
+      "constraints_applied": [
+        "floor_grounding",
+        "console_length_cap",
+        "wall_snap:wall_1",
+        "window_corner_clear"
+      ]
+    },
+    {
+      "id": "armchair_shell",
+      "category": "armchair",
+      "asset_tier": "hard_surface_bpy",
+      "support_type": "floor",
+      "support_target_id": null,
+      "dims_local_m": [
+        0.64,
+        0.62,
+        0.79
+      ],
+      "position_world_m": [
+        0.06,
+        3.0,
+        0.0
+      ],
+      "yaw_deg": 148.0,
+      "snapped_wall": null,
+      "primary_color_hex": "#dedcd7",
+      "secondary_color_hex": "#f5f3ec",
+      "frame_color_hex": "#4a4a4a",
+      "accent_color_hex": "#f5f3ec",
+      "pattern": "solid",
+      "parted_sides": false,
+      "pillow_count": 2,
+      "elevation_m": 0.0,
+      "view_index": 0,
+      "style_notes": "molded shell wire base, sheepskin throw",
+      "raw_anchor_world_m": [
+        0.0523,
+        3.6677,
+        0.0
+      ],
+      "raw_depth_m": 3.705,
+      "bbox_uv": [
+        0.404,
+        0.501,
+        0.573,
+        0.858
+      ],
+      "constraints_applied": [
+        "floor_grounding",
+        "facing:towards_front_left"
+      ],
+      "asset_path": "assets/meshy/4f9ef33ae2ed937a/b89a325db651/model.glb",
+      "asset_provider": "meshy"
+    },
+    {
+      "id": "floor_plant_corner",
+      "category": "plant",
+      "asset_tier": "hard_surface_bpy",
+      "support_type": "floor",
+      "support_target_id": null,
+      "dims_local_m": [
+        0.76,
+        0.76,
+        1.3
+      ],
+      "position_world_m": [
+        -0.14,
+        3.74,
+        0.0
+      ],
+      "yaw_deg": 180.0,
+      "snapped_wall": "wall_2",
+      "primary_color_hex": "#2d6332",
+      "secondary_color_hex": "#ffffff",
+      "frame_color_hex": "#ffffff",
+      "accent_color_hex": "#2d6332",
+      "pattern": "solid",
+      "parted_sides": false,
+      "pillow_count": 2,
+      "elevation_m": 0.0,
+      "view_index": 0,
+      "style_notes": "broadleaf monstera",
+      "raw_anchor_world_m": [
+        -0.198,
+        3.9505,
+        1.5311
+      ],
+      "raw_depth_m": 3.776,
+      "bbox_uv": [
+        0.401,
+        0.452,
+        0.542,
+        0.552
+      ],
+      "constraints_applied": [
+        "floor_grounding",
+        "wall_snap:wall_2",
+        "aabb_separated",
+        "radiator_clear"
+      ],
+      "asset_path": "assets/meshy/f8b599fa58427963/0ad0ca044968/model.glb",
+      "asset_provider": "meshy"
+    },
+    {
+      "id": "floor_lamp_dome",
+      "category": "floor_lamp",
+      "asset_tier": "hard_surface_bpy",
+      "support_type": "floor",
+      "support_target_id": null,
+      "dims_local_m": [
+        0.34,
+        0.34,
+        1.52
+      ],
+      "position_world_m": [
+        0.54,
+        4.02,
+        0.0
+      ],
+      "yaw_deg": 180.0,
+      "snapped_wall": "wall_2",
+      "primary_color_hex": "#f5f5f3",
+      "secondary_color_hex": "#ffffff",
+      "frame_color_hex": "#f5f5f3",
+      "accent_color_hex": "#ffffff",
+      "pattern": "solid",
+      "parted_sides": false,
+      "pillow_count": 2,
+      "elevation_m": 0.0,
+      "view_index": 0,
+      "style_notes": "dome head modern floor lamp",
+      "raw_anchor_world_m": [
+        0.2715,
+        3.951,
+        1.4443
+      ],
+      "raw_depth_m": 3.782,
+      "bbox_uv": [
+        0.517,
+        0.342,
+        0.578,
+        0.764
+      ],
+      "constraints_applied": [
+        "floor_grounding",
+        "wall_snap:wall_2",
+        "aabb_separated"
+      ]
+    },
+    {
+      "id": "radiator_wall",
+      "category": "radiator",
+      "asset_tier": "hard_surface_bpy",
+      "support_type": "wall_mount",
+      "support_target_id": null,
+      "dims_local_m": [
+        1.25,
+        0.12,
+        0.52
+      ],
+      "position_world_m": [
+        -0.5,
+        4.225,
+        0.18
+      ],
+      "yaw_deg": 180.0,
+      "snapped_wall": "wall_2",
+      "primary_color_hex": "#f5f4ef",
+      "secondary_color_hex": "#eae8e1",
+      "frame_color_hex": "#eae8e1",
+      "accent_color_hex": "#ffffff",
+      "pattern": "solid",
+      "parted_sides": false,
+      "pillow_count": 2,
+      "elevation_m": 0.18,
+      "view_index": 0,
+      "style_notes": "ribbed panel",
+      "raw_anchor_world_m": [
+        -1.4572,
+        3.9747,
+        1.1663
+      ],
+      "raw_depth_m": 4.083,
+      "bbox_uv": [
+        0.101,
+        0.529,
+        0.387,
+        0.672
+      ],
+      "constraints_applied": [
+        "wall_snap:wall_2",
+        "wall_mount:wall_2"
+      ]
+    },
+    {
+      "id": "curtain_window_right",
+      "category": "curtain",
+      "asset_tier": "soft_textile_bpy",
+      "support_type": "window_trim",
+      "support_target_id": null,
+      "dims_local_m": [
+        3.11,
+        0.08,
+        2.57
+      ],
+      "position_world_m": [
+        -0.185,
+        4.212,
+        0.01
+      ],
+      "yaw_deg": 180.0,
+      "snapped_wall": "wall_2",
+      "primary_color_hex": "#e8e5dc",
+      "secondary_color_hex": "#403e3b",
+      "frame_color_hex": "#e8e5dc",
+      "accent_color_hex": "#403e3b",
+      "pattern": "botanical",
+      "parted_sides": true,
+      "pillow_count": 2,
+      "elevation_m": 0.05,
+      "opening_width_m": 2.1,
+      "curtain_flanks_m": [
+        0.85,
+        0.24
+      ],
+      "view_index": 0,
+      "style_notes": "botanical doodle motif print drapes",
+      "raw_anchor_world_m": [
+        0.0793,
+        3.9568,
+        2.3024
+      ],
+      "raw_depth_m": 3.852,
+      "bbox_uv": [
+        0.418,
+        0.112,
+        0.609,
+        0.697
+      ],
+      "constraints_applied": [
+        "window_trim:wall_2"
+      ]
+    },
+    {
+      "id": "television",
+      "category": "tv",
+      "asset_tier": "hard_surface_bpy",
+      "support_type": "surface",
+      "support_target_id": "tv_cabinet_credenza",
+      "dims_local_m": [
+        1.15,
+        0.24,
+        0.72
+      ],
+      "position_world_m": [
+        1.565,
+        2.355,
+        0.5
+      ],
+      "yaw_deg": 90.0,
+      "snapped_wall": null,
+      "primary_color_hex": "#1a1a1a",
+      "secondary_color_hex": "#e0e0e0",
+      "frame_color_hex": "#e0e0e0",
+      "accent_color_hex": "#1a1a1a",
+      "pattern": "solid",
+      "parted_sides": false,
+      "pillow_count": 2,
+      "elevation_m": 0.72,
+      "view_index": 0,
+      "style_notes": "silver frame widescreen TV on stand",
+      "raw_anchor_world_m": [
+        1.6087,
+        2.6455,
+        1.5747
+      ],
+      "raw_depth_m": 2.944,
+      "bbox_uv": [
+        0.846,
+        0.276,
+        1.0,
+        0.702
+      ],
+      "constraints_applied": [
+        "surface_mount:tv_cabinet_credenza"
+      ]
+    },
+    {
+      "id": "plant_pot_tall",
+      "category": "plant",
+      "asset_tier": "hard_surface_bpy",
+      "support_type": "surface",
+      "support_target_id": "tv_cabinet_credenza",
+      "dims_local_m": [
+        0.36,
+        0.36,
+        0.58
+      ],
+      "position_world_m": [
+        1.565,
+        3.7415,
+        0.5
+      ],
+      "yaw_deg": 90.0,
+      "snapped_wall": null,
+      "primary_color_hex": "#25532c",
+      "secondary_color_hex": "#ffffff",
+      "frame_color_hex": "#ffffff",
+      "accent_color_hex": "#25532c",
+      "pattern": "solid",
+      "parted_sides": false,
+      "pillow_count": 2,
+      "elevation_m": 0.72,
+      "view_index": 0,
+      "style_notes": "leafy potted plant in white ceramic pot",
+      "raw_anchor_world_m": [
+        0.6115,
+        3.9546,
+        1.482
+      ],
+      "raw_depth_m": 3.824,
+      "bbox_uv": [
+        0.558,
+        0.416,
+        0.665,
+        0.579
+      ],
+      "constraints_applied": [
+        "surface_mount:tv_cabinet_credenza"
+      ],
+      "asset_path": "assets/meshy/c2de798b1a21d5d6/2df894884420/model.glb",
+      "asset_provider": "meshy"
+    },
+    {
+      "id": "throw_pillow_sofa",
+      "category": "pillow_set",
+      "asset_tier": "soft_textile_bpy",
+      "support_type": "bed_top",
+      "support_target_id": "sofa_blue",
+      "dims_local_m": [
+        0.45,
+        0.18,
+        0.419
+      ],
+      "position_world_m": [
+        -1.42,
+        2.38,
+        0.42
+      ],
+      "yaw_deg": -90.0,
+      "snapped_wall": null,
+      "primary_color_hex": "#10283A",
+      "secondary_color_hex": "#c4a352",
+      "frame_color_hex": "#1b2a38",
+      "accent_color_hex": "#E5BE5C",
+      "pattern": "botanical",
+      "parted_sides": false,
+      "pillow_count": 1,
+      "elevation_m": 0.48,
+      "view_index": 0,
+      "style_notes": "gold pineapple leaf print",
+      "raw_anchor_world_m": [
+        -1.6016,
+        2.4762,
+        1.1707
+      ],
+      "raw_depth_m": 2.825,
+      "bbox_uv": [
+        0.0,
+        0.548,
+        0.071,
+        0.776
+      ],
+      "constraints_applied": [
+        "surface_mount:sofa_blue"
+      ]
+    },
+    {
+      "id": "plant_pot_medium",
+      "category": "plant",
+      "asset_tier": "hard_surface_bpy",
+      "support_type": "surface",
+      "support_target_id": "tv_cabinet_credenza",
+      "dims_local_m": [
+        0.36,
+        0.36,
+        0.42
+      ],
+      "position_world_m": [
+        1.565,
+        3.3515,
+        0.5
+      ],
+      "yaw_deg": 90.0,
+      "snapped_wall": null,
+      "primary_color_hex": "#2e5c36",
+      "secondary_color_hex": "#9c9a96",
+      "frame_color_hex": "#9c9a96",
+      "accent_color_hex": "#2e5c36",
+      "pattern": "solid",
+      "parted_sides": false,
+      "pillow_count": 2,
+      "elevation_m": 0.72,
+      "view_index": 0,
+      "style_notes": "leafy plant in grey concrete pot",
+      "raw_anchor_world_m": [
+        0.9984,
+        3.962,
+        1.3645
+      ],
+      "raw_depth_m": 3.916,
+      "bbox_uv": [
+        0.627,
+        0.478,
+        0.722,
+        0.602
+      ],
+      "constraints_applied": [
+        "surface_mount:tv_cabinet_credenza"
+      ]
+    },
+    {
+      "id": "candlestick_brass_2",
+      "category": "candle",
+      "asset_tier": "hard_surface_bpy",
+      "support_type": "surface",
+      "support_target_id": "tv_cabinet_credenza",
+      "dims_local_m": [
+        0.11,
+        0.11,
+        0.36
+      ],
+      "position_world_m": [
+        1.565,
+        3.015,
+        0.5
+      ],
+      "yaw_deg": 90.0,
+      "snapped_wall": null,
+      "primary_color_hex": "#f5f5f0",
+      "secondary_color_hex": "#b59b53",
+      "frame_color_hex": "#b59b53",
+      "accent_color_hex": "#f5f5f0",
+      "pattern": "solid",
+      "parted_sides": false,
+      "pillow_count": 2,
+      "elevation_m": 0.72,
+      "view_index": 0,
+      "style_notes": "brass candlestick with white taper candle",
+      "raw_anchor_world_m": [
+        1.6573,
+        3.8877,
+        1.3496
+      ],
+      "raw_depth_m": 4.066,
+      "bbox_uv": [
+        0.779,
+        0.472,
+        0.819,
+        0.634
+      ],
+      "constraints_applied": [
+        "surface_mount:tv_cabinet_credenza"
+      ]
+    },
+    {
+      "id": "candlestick_brass_1",
+      "category": "candle",
+      "asset_tier": "hard_surface_bpy",
+      "support_type": "surface",
+      "support_target_id": "tv_cabinet_credenza",
+      "dims_local_m": [
+        0.11,
+        0.11,
+        0.34
+      ],
+      "position_world_m": [
+        1.565,
+        3.155,
+        0.5
+      ],
+      "yaw_deg": 90.0,
+      "snapped_wall": null,
+      "primary_color_hex": "#f5f5f0",
+      "secondary_color_hex": "#b59b53",
+      "frame_color_hex": "#b59b53",
+      "accent_color_hex": "#f5f5f0",
+      "pattern": "solid",
+      "parted_sides": false,
+      "pillow_count": 2,
+      "elevation_m": 0.72,
+      "view_index": 0,
+      "style_notes": "brass candlestick with white taper candle",
+      "raw_anchor_world_m": [
+        1.3533,
+        3.9708,
+        1.3527
+      ],
+      "raw_depth_m": 4.03,
+      "bbox_uv": [
+        0.72,
+        0.476,
+        0.758,
+        0.621
+      ],
+      "constraints_applied": [
+        "surface_mount:tv_cabinet_credenza"
+      ]
+    }
+  ],
+  "quality_applied": "hero"
+}

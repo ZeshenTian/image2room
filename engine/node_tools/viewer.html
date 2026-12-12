@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="icon" href="data:," />
+  <title>Interior Room Builder — Metal GPU QA Viewer</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #111; }
+    canvas { display: block; width: 100%; height: 100%; outline: none; }
+    #hud {
+      position: fixed; left: 10px; top: 10px; padding: 6px 10px;
+      font: 12px/1.4 monospace; color: #eee; background: rgba(0, 0, 0, 0.55);
+      border-radius: 6px; pointer-events: none; z-index: 10;
+    }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "/vendor/three/build/three.module.js",
+      "three/addons/": "/vendor/three/examples/jsm/",
+      "three-mesh-bvh": "/vendor/three-mesh-bvh/build/index.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="hud">Loading...</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
+    import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+    import { MeshBVH } from 'three-mesh-bvh';
+
+    const params = new URLSearchParams(location.search);
+    const glbUrl = params.get('glb');
+    const lmUrl = params.get('lm');
+    const lmIntensity = parseFloat(params.get('lmIntensity') || '4.0');
+    const lmColorSpace = params.get('lmColorSpace') || (lmUrl && lmUrl.endsWith('.ktx2') ? 'linear' : 'srgb');
+    const baseFov = parseFloat(params.get('fov') || '55');
+    function computeEffectiveFov(aspect) {
+      if (aspect < 0.85) {
+        // Portrait mobile viewport: keep horizontal view readable (>= max(camFov, 55), ~70 deg)
+        return Math.min(82, Math.max(baseFov, 55, 70));
+      }
+      return Math.max(45, baseFov);
+    }
+    const fov = computeEffectiveFov(window.innerWidth / window.innerHeight);
+    const envIntensity = parseFloat(params.get('env') ?? '0.08');
+    const camPosParam = params.get('camPos');
+    const camFwdParam = params.get('camFwd');
+
+    const hud = document.getElementById('hud');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.AgXToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    document.body.appendChild(renderer.domElement);
+    renderer.domElement.tabIndex = 0;
+
+    const gl = renderer.getContext();
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    const gpuVendor = dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR);
+    const gpuRenderer = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+    const isSoftware = /swiftshader|llvmpipe|software|basic render driver/i.test(`${gpuVendor} ${gpuRenderer}`);
+
+    let webglErrorCount = 0;
+    const origGetError = gl.getError.bind(gl);
+    function pollGlError() {
+      const e = origGetError();
+      if (e !== gl.NO_ERROR) webglErrorCount++;
+    }
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xebe6dc);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = envTex;
+    scene.environmentIntensity = envIntensity;
+
+    const camera = new THREE.PerspectiveCamera(fov, window.innerWidth / window.innerHeight, 0.05, 80);
+
+    const ktx2Loader = new KTX2Loader();
+    ktx2Loader.setTranscoderPath('/vendor/three/examples/jsm/libs/basis/');
+    ktx2Loader.detectSupport(renderer);
+
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+    gltfLoader.setKTX2Loader(ktx2Loader);
+
+    const state = {
+      ready: false,
+      error: null,
+      gpuInfo: { vendor: gpuVendor, renderer: gpuRenderer, isSoftware },
+      loadMs: 0,
+      bvhBuildMs: 0,
+      uv1MeshesBound: 0,
+      totalMeshes: 0,
+      yaw: 0,
+      pitch: 0,
+      playerPos: new THREE.Vector3(0, 1.55, 0),
+      bvh: null,
+      roomBounds: new THREE.Box3(),
+      sceneHasCeiling: false,
+      spawnAudit: null,
+      keys: new Set(),
+    };
+
+    function applyYawPitchFromForward(fwd) {
+      const f = fwd.clone().normalize();
+      state.pitch = Math.asin(THREE.MathUtils.clamp(f.y, -0.98, 0.98));
+      state.yaw = Math.atan2(-f.x, -f.z);
+    }
+
+    function updateCameraFromState() {
+      camera.position.copy(state.playerPos);
+      const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(state.pitch, state.yaw, 0, 'YXZ'));
+      camera.quaternion.copy(q);
+    }
+
+    window.addEventListener('keydown', (e) => state.keys.add(e.code));
+    window.addEventListener('keyup', (e) => state.keys.delete(e.code));
+    window.addEventListener('resize', () => {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.fov = computeEffectiveFov(camera.aspect);
+      camera.updateProjectionMatrix();
+    });
+
+    const _capsuleStart = new THREE.Vector3();
+    const _capsuleEnd = new THREE.Vector3();
+    const _box = new THREE.Box3();
+    const _closestPt = new THREE.Vector3();
+    const _triPt = new THREE.Vector3();
+    const _seg = new THREE.Line3();
+    const _delta = new THREE.Vector3();
+    const _triNormal = new THREE.Vector3();
+    const _ray = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, -1, 0));
+
+    function resolveCapsuleCollisions(pos, radius = 0.23) {
+      if (!state.bvh) return;
+      const footY = Math.max(pos.y - 1.10, 0.28);
+      const headY = Math.max(footY + 0.20, pos.y - 0.10);
+      const maxStep = 0.08;
+      for (let iter = 0; iter < 6; iter++) {
+        _capsuleStart.set(pos.x, footY, pos.z);
+        _capsuleEnd.set(pos.x, headY, pos.z);
+        _seg.set(_capsuleStart, _capsuleEnd);
+        _box.makeEmpty().expandByPoint(_capsuleStart).expandByPoint(_capsuleEnd).expandByScalar(radius);
+
+        let bestPush = 0;
+        let bestPushX = 0;
+        let bestPushZ = 0;
+
+        state.bvh.shapecast({
+          intersectsBounds: (box) => box.intersectsBox(_box),
+          intersectsTriangle: (tri) => {
+            tri.getNormal(_triNormal);
+            if (_triNormal.lengthSq() < 1e-10) return;
+            // Skip floor & ceiling planes so horizontal surfaces never push camera horizontally
+            if (Math.abs(_triNormal.y) >= 0.65) return;
+            const dist = tri.closestPointToSegment(_seg, _triPt, _closestPt);
+            if (dist < radius) {
+              _delta.subVectors(_closestPt, _triPt);
+              _delta.y = 0;
+              const horizLen = _delta.length();
+              if (horizLen > 1e-5) {
+                const push = Math.min(maxStep, radius - dist);
+                if (push > bestPush) {
+                  bestPush = push;
+                  bestPushX = (_delta.x / horizLen) * push;
+                  bestPushZ = (_delta.z / horizLen) * push;
+                }
+              }
+            }
+          },
+        });
+
+        if (bestPush <= 1e-4) break;
+        pos.x += bestPushX;
+        pos.z += bestPushZ;
+      }
+    }
+
+    function snapFloorHeight(pos) {
+      if (!state.bvh) return;
+      _ray.origin.set(pos.x, pos.y - 0.4, pos.z);
+      const hit = state.bvh.raycastFirst(_ray, THREE.DoubleSide);
+      if (hit && hit.distance < 2.2) {
+        const targetEyeY = hit.point.y + 1.55;
+        if (Math.abs(targetEyeY - pos.y) < 0.35) {
+          pos.y = THREE.MathUtils.lerp(pos.y, targetEyeY, 0.3);
+        }
+      }
+    }
+
+    async function init() {
+      if (!glbUrl) {
+        state.error = 'Missing ?glb=... query param';
+        hud.textContent = state.error;
+        return;
+      }
+      const t0 = performance.now();
+      try {
+        const gltfPromise = gltfLoader.loadAsync(glbUrl);
+        let lmPromise = Promise.resolve(null);
+        if (lmUrl) {
+          lmPromise = lmUrl.endsWith('.ktx2')
+            ? ktx2Loader.loadAsync(lmUrl)
+            : new THREE.TextureLoader().loadAsync(lmUrl);
+        }
+        const [gltf, lmTex] = await Promise.all([gltfPromise, lmPromise]);
+        if (lmTex) {
+          lmTex.channel = 1;
+          lmTex.flipY = false;
+          lmTex.colorSpace = lmColorSpace === 'srgb' ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+          lmTex.needsUpdate = true;
+        }
+
+        const root = gltf.scene;
+        root.updateMatrixWorld(true);
+        scene.add(root);
+        state.roomBounds.setFromObject(root);
+
+        const clonedMatCache = new Map();
+        const colliderGeoms = [];
+
+        root.traverse((obj) => {
+          if (!obj.isMesh || !obj.geometry) return;
+          state.totalMeshes++;
+          if (/ceil/i.test(obj.name || '')) {
+            state.sceneHasCeiling = true;
+          }
+          const geom = obj.geometry;
+          const hasUv1 = Boolean(geom.attributes.uv1);
+
+          const posAttr = geom.attributes.position;
+          if (posAttr) {
+            // Decode quantized/interleaved positions into Float32 world-space buffer for exact BVH raycasts
+            const nonIdx = geom.index ? geom.toNonIndexed() : geom;
+            const src = nonIdx.attributes.position;
+            const count = src.count;
+            const arr = new Float32Array(count * 3);
+            const _v = new THREE.Vector3();
+            for (let i = 0; i < count; i++) {
+              _v.fromBufferAttribute(src, i).applyMatrix4(obj.matrixWorld);
+              arr[i * 3] = _v.x;
+              arr[i * 3 + 1] = _v.y;
+              arr[i * 3 + 2] = _v.z;
+            }
+            const gCopy = new THREE.BufferGeometry();
+            gCopy.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+            colliderGeoms.push(gCopy);
+            if (nonIdx !== geom) nonIdx.dispose();
+          }
+
+          if (lmTex && hasUv1) {
+            state.uv1MeshesBound++;
+            const applyMat = (mat) => {
+              if (!mat || !mat.isMeshStandardMaterial) return mat;
+              const key = mat.uuid;
+              let cloned = clonedMatCache.get(key);
+              if (!cloned) {
+                cloned = mat.clone();
+                cloned.lightMap = lmTex;
+                cloned.lightMapIntensity = lmIntensity;
+                cloned.needsUpdate = true;
+                clonedMatCache.set(key, cloned);
+              }
+              return cloned;
+            };
+            obj.material = Array.isArray(obj.material) ? obj.material.map(applyMat) : applyMat(obj.material);
+          }
+        });
+
+        const tb0 = performance.now();
+        if (colliderGeoms.length > 0) {
+          const merged = mergeGeometries(colliderGeoms, false);
+          state.bvh = new MeshBVH(merged);
+          for (const g of colliderGeoms) g.dispose();
+        }
+        state.bvhBuildMs = Number((performance.now() - tb0).toFixed(2));
+
+        if (!lmTex) {
+          scene.add(new THREE.HemisphereLight(0xffffff, 0x888888, 1.0));
+        }
+
+        if (camPosParam) {
+          const p = camPosParam.split(',').map(Number);
+          state.playerPos.set(p[0], p[1], p[2]);
+        } else {
+          const c = new THREE.Vector3();
+          state.roomBounds.getCenter(c);
+          state.playerPos.set(c.x, 1.55, c.z + 1.2);
+        }
+        const fwdVec = camFwdParam
+          ? new THREE.Vector3(...camFwdParam.split(',').map(Number)).normalize()
+          : new THREE.Vector3(0, -0.08, -1).normalize();
+        applyYawPitchFromForward(fwdVec);
+
+        const spawnPosInitial = state.playerPos.clone();
+        // Enforce compact 0.24m interior capsule clearance without floor/ceiling ejection
+        if (state.bvh) {
+          resolveCapsuleCollisions(state.playerPos, 0.24);
+          const fwdRay = new THREE.Ray(state.playerPos.clone(), fwdVec);
+          const fwdHit = state.bvh.raycastFirst(fwdRay, THREE.DoubleSide);
+          if (fwdHit && fwdHit.distance < 0.50) {
+            const backDir = new THREE.Vector3(-fwdVec.x, 0, -fwdVec.z);
+            if (backDir.lengthSq() > 1e-6) {
+              backDir.normalize();
+              const backHit = state.bvh.raycastFirst(new THREE.Ray(state.playerPos.clone(), backDir), THREE.DoubleSide);
+              const maxSafeBack = backHit ? Math.max(0, backHit.distance - 0.30) : 0.35;
+              const stepBack = Math.min(0.55 - fwdHit.distance, maxSafeBack);
+              if (stepBack > 0.01) {
+                state.playerPos.addScaledVector(backDir, stepBack);
+                resolveCapsuleCollisions(state.playerPos, 0.24);
+              }
+            }
+          }
+        }
+        updateCameraFromState();
+
+        let forwardClearanceM = 999.0;
+        let hasFloorBelow = true;
+        let hasCeilingAbove = true;
+        if (state.bvh) {
+          const lookDir = new THREE.Vector3(0, 0, -1).applyEuler(new THREE.Euler(state.pitch, state.yaw, 0, 'YXZ')).normalize();
+          const sightHit = state.bvh.raycastFirst(new THREE.Ray(state.playerPos.clone(), lookDir), THREE.DoubleSide);
+          forwardClearanceM = sightHit ? Number(sightHit.distance.toFixed(3)) : 999.0;
+          const floorHit = state.bvh.raycastFirst(new THREE.Ray(state.playerPos.clone(), new THREE.Vector3(0, -1, 0)), THREE.DoubleSide);
+          const ceilHit = state.bvh.raycastFirst(new THREE.Ray(state.playerPos.clone(), new THREE.Vector3(0, 1, 0)), THREE.DoubleSide);
+          hasFloorBelow = Boolean(floorHit && floorHit.distance <= 3.2);
+          hasCeilingAbove = Boolean(ceilHit && ceilHit.distance <= 4.5);
+        }
+        const spawnMoveDistM = Number(Math.hypot(
+          state.playerPos.x - spawnPosInitial.x,
+          state.playerPos.z - spawnPosInitial.z,
+        ).toFixed(4));
+        state.spawnAudit = {
+          spawnPosInitial: [
+            Number(spawnPosInitial.x.toFixed(3)),
+            Number(spawnPosInitial.y.toFixed(3)),
+            Number(spawnPosInitial.z.toFixed(3)),
+          ],
+          spawnMoveDistM,
+          forwardClearanceM,
+          hasFloorBelow,
+          hasCeilingAbove,
+          sceneHasCeiling: state.sceneHasCeiling,
+          insideRoom: Boolean(hasFloorBelow && (!state.sceneHasCeiling || hasCeilingAbove)),
+        };
+
+        renderer.render(scene, camera);
+        renderer.render(scene, camera);
+        pollGlError();
+
+        state.loadMs = Number((performance.now() - t0).toFixed(2));
+        state.ready = true;
+      } catch (err) {
+        state.error = err?.stack || String(err);
+        hud.textContent = `ERROR: ${state.error}`;
+      }
+    }
+
+    let inspectionView = null;
+    let lastT = performance.now();
+    function tick(now) {
+      const dt = Math.min((now - lastT) / 1000, 0.1);
+      if (state.ready) {
+        const moveSpeed = 1.6 * dt;
+        const turnSpeed = 1.4 * dt;
+        if (state.keys.has('ArrowLeft')) state.yaw += turnSpeed;
+        if (state.keys.has('ArrowRight')) state.yaw -= turnSpeed;
+        if (state.keys.has('ArrowUp')) state.pitch = Math.min(state.pitch + turnSpeed * 0.6, 1.2);
+        if (state.keys.has('ArrowDown')) state.pitch = Math.max(state.pitch - turnSpeed * 0.6, -1.2);
+
+        const fwd = new THREE.Vector3(-Math.sin(state.yaw), 0, -Math.cos(state.yaw));
+        const right = new THREE.Vector3(Math.cos(state.yaw), 0, -Math.sin(state.yaw));
+        let moved = false;
+        if (state.keys.has('KeyW')) { state.playerPos.addScaledVector(fwd, moveSpeed); moved = true; }
+        if (state.keys.has('KeyS')) { state.playerPos.addScaledVector(fwd, -moveSpeed); moved = true; }
+        if (state.keys.has('KeyD')) { state.playerPos.addScaledVector(right, moveSpeed); moved = true; }
+        if (state.keys.has('KeyA')) { state.playerPos.addScaledVector(right, -moveSpeed); moved = true; }
+
+        if (moved) {
+          resolveCapsuleCollisions(state.playerPos, 0.22);
+          snapFloorHeight(state.playerPos);
+        }
+        if (!inspectionView) updateCameraFromState();
+        renderer.render(scene, camera);
+        pollGlError();
+
+        const info = renderer.info;
+        hud.textContent = `GPU: ${gpuRenderer} | DC: ${info.render.calls} | Tris: ${info.render.triangles} | Pos: (${state.playerPos.x.toFixed(2)}, ${state.playerPos.y.toFixed(2)}, ${state.playerPos.z.toFixed(2)})`;
+      }
+      lastT = now;
+      requestAnimationFrame(tick);
+    }
+
+    window.__IRB_VIEWER__ = {
+      setInspectionView(mode) {
+        inspectionView = mode;
+        scene.traverse(obj => {
+          if (/ceil/i.test(obj.name)) obj.visible = mode !== 'top';
+        });
+        if (!mode) { updateCameraFromState(); return; }
+        const center = state.roomBounds.getCenter(new THREE.Vector3());
+        const size = state.roomBounds.getSize(new THREE.Vector3());
+        if (mode === 'top') {
+          camera.position.copy(center).add(new THREE.Vector3(0, Math.max(size.x / camera.aspect, size.z) * 1.35, 0.001));
+          camera.lookAt(center);
+        } else {
+          camera.position.copy(center).multiplyScalar(2).sub(state.playerPos);
+          camera.position.y = state.playerPos.y;
+          camera.lookAt(center.x, state.playerPos.y, center.z);
+        }
+        renderer.render(scene, camera);
+      },
+      getState: () => ({
+        ready: state.ready,
+        error: state.error,
+        gpuInfo: state.gpuInfo,
+        loadMs: state.loadMs,
+        bvhBuildMs: state.bvhBuildMs,
+        uv1MeshesBound: state.uv1MeshesBound,
+        totalMeshes: state.totalMeshes,
+        playerPos: [state.playerPos.x, state.playerPos.y, state.playerPos.z],
+        yaw: state.yaw,
+        pitch: state.pitch,
+        spawnAudit: state.spawnAudit,
+        renderInfo: {
+          calls: renderer.info.render.calls,
+          triangles: renderer.info.render.triangles,
+          geometries: renderer.info.memory.geometries,
+          textures: renderer.info.memory.textures,
+        },
+        webglErrorCount,
+      }),
+      measureFrames: (count = 120) => new Promise((resolve) => {
+        const deltas = [];
+        let prev = performance.now();
+        let n = 0;
+        function step(now) {
+          deltas.push(now - prev);
+          prev = now;
+          n++;
+          if (n < count) {
+            requestAnimationFrame(step);
+          } else {
+            const valid = deltas.slice(2);
+            const sorted = [...valid].sort((a, b) => a - b);
+            const meanMs = valid.reduce((a, b) => a + b, 0) / valid.length;
+            const p95Ms = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))];
+            resolve({
+              samples: valid.length,
+              avgFps: Number((1000 / meanMs).toFixed(2)),
+              meanFrameMs: Number(meanMs.toFixed(2)),
+              p95FrameMs: Number(p95Ms.toFixed(2)),
+              calls: renderer.info.render.calls,
+              triangles: renderer.info.render.triangles,
+              geometries: renderer.info.memory.geometries,
+              textures: renderer.info.memory.textures,
+              webglErrorCount,
+            });
+          }
+        }
+        requestAnimationFrame(step);
+      }),
+    };
+
+    init();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+{
+  "rooms": [
+    {
+      "id": "modern-living",
+      "title": "Modern Living",
+      "subtitle": "Single photo \u00b7 Scandinavian parquet & blue sofa",
+      "views": 1,
+      "baseUrl": "./demos/modern-living",
+      "metrics": {
+        "glbMb": 1.95,
+        "totalBundleMb": 2.14,
+        "vramMb": 43,
+        "gate4Score": 7.58,
+        "avgFps": 60
+      },
+      "nlPresets": [
+        {
+          "label": "Sage Walls + Angle Chair",
+          "instruction": "Paint walls soft sage green and angle the accent chair toward the sofa",
+          "ops": [
+            {
+              "op": "recolor",
+              "id": "walls",
+              "value": "#C9D4C0"
+            },
+            {
+              "op": "rotate",
+              "id": "armchair_shell",
+              "value": 120.0
+            }
+          ]
+        },
+        {
+          "label": "Terracotta Sofa",
+          "instruction": "Recolor the blue sofa to warm terracotta",
+          "ops": [
+            {
+              "op": "recolor",
+              "id": "sofa_blue",
+              "value": "#B85D3B"
+            }
+          ]
+        },
+        {
+          "label": "Add Oak Coffee Table",
+          "instruction": "Add a compact oak coffee table in the center of the living room",
+          "ops": [
+            {
+              "op": "add",
+              "value": {
+                "id": "coffee_table_demo",
+                "category": "coffee_table",
+                "position_world_m": [
+                  -0.15,
+                  2.25,
+                  0.0
+                ],
+                "dims_local_m": [
+                  0.95,
+                  0.55,
+                  0.42
+                ],
+                "yaw_deg": 0.0,
+                "primary_color_hex": "#B68C5C",
+                "support_type": "floor"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cozy-bedroom",
+      "title": "Cozy Bedroom",
+      "subtitle": "Single photo \u00b7 Boutique mauve bedroom",
+      "views": 1,
+      "baseUrl": "./demos/cozy-bedroom",
+      "metrics": {
+        "glbMb": 0.81,
+        "totalBundleMb": 0.89,
+        "vramMb": 38,
+        "gate4Score": 7.5,
+        "avgFps": 60
+      },
+      "nlPresets": [
+        {
+          "label": "Warm Cream Walls",
+          "instruction": "Brighten the bedroom walls to warm cream plaster",
+          "ops": [
+            {
+              "op": "recolor",
+              "id": "walls",
+              "value": "#EFE9DF"
+            }
+          ]
+        },
+        {
+          "label": "Slate Blue Chair",
+          "instruction": "Change the reading chair upholstery to slate blue",
+          "ops": [
+            {
+              "op": "recolor",
+              "id": "chair",
+              "value": "#355472"
+            }
+          ]
+        },
+        {
+          "label": "Add Corner Plant",
+          "instruction": "Add a tall leafy plant near the window",
+          "ops": [
+            {
+              "op": "add",
+              "value": {
+                "id": "plant_bedroom_demo",
+                "category": "plant",
+                "position_world_m": [
+                  -1.35,
+                  3.85,
+                  0.0
+                ],
+                "dims_local_m": [
+                  0.48,
+                  0.48,
+                  1.05
+                ],
+                "yaw_deg": 0.0,
+                "primary_color_hex": "#35633B",
+                "support_type": "floor"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hotel-suite",
+      "title": "Hotel Suite (4-View)",
+      "subtitle": "4-view multi-angle \u00b7 L-shaped twin suite",
+      "views": 4,
+      "baseUrl": "./demos/hotel-suite",
+      "metrics": {
+        "glbMb": 1.21,
+        "totalBundleMb": 1.37,
+        "vramMb": 38.99,
+        "gate4Score": 7.83,
+        "avgFps": 60.01
+      },
+      "nlPresets": [
+        {
+          "label": "Warm Sand Walls",
+          "instruction": "Tint suite walls warm sand beige",
+          "ops": [
+            {
+              "op": "recolor",
+              "id": "walls",
+              "value": "#E7DEC8"
+            }
+          ]
+        },
+        {
+          "label": "Walnut Floor",
+          "instruction": "Switch the suite plank floor to rich walnut oak",
+          "ops": [
+            {
+              "op": "recolor",
+              "id": "floor",
+              "value": "#8A6748"
+            }
+          ]
+        },
+        {
+          "label": "Angle Lounge Chair",
+          "instruction": "Rotate the balcony armchair toward the twin beds",
+          "ops": [
+            {
+              "op": "rotate",
+              "id": "armchair",
+              "value": 130.0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

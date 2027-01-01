@@ -10,7 +10,7 @@ if [[ -n "$(git status --porcelain --untracked-files=all)" ]]; then
   echo "Commit or isolate pending changes before packaging HEAD." >&2
   exit 1
 fi
-python=.venv/bin/python
+python="$PWD/.venv/bin/python"
 [[ -x "$python" ]] || python=python3
 rev=$(git rev-parse HEAD)
 mkdir -p artifacts

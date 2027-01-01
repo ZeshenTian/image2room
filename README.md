@@ -1,24 +1,39 @@
+<div align="center">
+
 # Image2Room
 
-[简体中文](README.zh-CN.md) · [Coding Agent guide](docs/CODING_AGENTS.md) · [Skill](skills/image2room/SKILL.md) · [Web Studio](#web-studio) · [Blender](#rebuild-first-room)
+**Turn a photo or a description into an editable 3D room you can explore offline.**
 
-**Give your coding agent a room photo or a description. Get a 3D room you can walk through, rearrange and open offline.**
+[![CI](https://github.com/ZeshenTian/image2room/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ZeshenTian/image2room/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/ZeshenTian/image2room?include_prereleases&color=16796f)](https://github.com/ZeshenTian/image2room/releases)
+![Node.js](https://img.shields.io/badge/Node.js-22.13%2B-43853d?logo=nodedotjs&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.11-3776ab?logo=python&logoColor=white)
+![Blender](https://img.shields.io/badge/Blender-4.2_LTS-e87d0d?logo=blender&logoColor=white)
+![Three.js](https://img.shields.io/badge/Three.js-WebGL_2-222222?logo=threedotjs)
+
+[简体中文](README.zh-CN.md) · [Install Skill](#install-the-skill) · [Agent guide](docs/CODING_AGENTS.md) · [Quick start](#quick-start) · [Web Studio](#web-studio) · [Blender](#rebuild-first-room)
+
+<img src="docs/media/reading-room.png" width="49%" alt="Walk view of a reading room with a blue sofa, a lamp and an evening skyline"> <img src="docs/media/reading-room-top.png" width="49%" alt="Top view showing the desk, sofa and clear central aisle">
+
+*[Evening Reading Room](skills/image2room/reading-room.json) · Walk and top views from the offline demo*
+
+</div>
+
+## Install the Skill
+
+Run this in your project with Node.js 22.13+ and npm. The [Image2Room Skill](skills/image2room/SKILL.md) uses your coding agent's vision. You can start without Blender or an extra model key.
 
 ```sh
 npx skills add ZeshenTian/image2room --skill image2room
 ```
 
-In **Codex**, start with `$image2room`. In **Claude Code**, use `/image2room`. Choose your agent and project when the installer asks, then open a new session there. The Skill needs Node.js 22.13+ and npm. It uses your agent's vision and needs no additional model key or Blender installation.
+Choose your agent and project when prompted. Open a new session and attach a photo. Start with `$image2room` in **Codex** or `/image2room` in **Claude Code**.
 
 > $image2room Keep the blue sofa and window in this photo. Add a desk on the right and a reading lamp I can switch off. Leave a clear path to the window. Give me the offline page and the editable room.
 
-<img src="docs/media/reading-room.png" width="49%" alt="Walk view of a reading room with a blue sofa, a lamp and an evening skyline"> <img src="docs/media/reading-room-top.png" width="49%" alt="Top view showing the desk, sofa and clear central aisle">
-
-*Two views of the [bundled reading room](skills/image2room/reading-room.json). Run the demo below to open this exact layout.*
-
 ## Quick start
 
-Try the room without an agent. From a terminal with Git, Node.js 22.13+ and npm, run
+Build the reading room pictured above without an agent. You’ll need Git, Node.js 22.13+ and npm.
 
 ```sh
 git clone https://github.com/ZeshenTian/image2room.git
@@ -82,8 +97,10 @@ The Python CLI can call a vision provider directly. **This sends your photo to t
 
 Refresh Local Studio. Optional [furniture refinement](docs/ARCHITECTURE.md#optional-paths) may send crops to other services.
 
-## Project resources
+## Documentation
 
 [Architecture](docs/ARCHITECTURE.md) · [Troubleshooting](RUNBOOK.md) · [Quality checks](docs/ACCEPTANCE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+## License
 
 Project code and the Skill use [MIT](LICENSE). Blender workers use [GPL-3.0-or-later](engine/blender_worker/LICENSE). See [asset provenance](docs/ASSETS.md) and [third-party notices](apps/studio/public/THIRD_PARTY_NOTICES.txt).

@@ -1,28 +1,39 @@
+<div align="center">
+
 # Image2Room
 
-[English](README.md) · [Coding Agent 使用手册](docs/CODING_AGENTS.md#中文使用指南) · [Skill 源文件](skills/image2room/SKILL.md) · [Web Studio](#web-studio) · [Blender 建房](#blender-建房)
+**用一张照片或几句描述，生成能漫游、能编辑的离线 3D 房间。**
 
-**把一张室内照片或几句描述交给 Coding Agent，拿到一个可以走进去、挪家具、开关灯的 3D 房间。双击 HTML 就能离线打开。**
+[![CI](https://github.com/ZeshenTian/image2room/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ZeshenTian/image2room/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/ZeshenTian/image2room?include_prereleases&color=16796f)](https://github.com/ZeshenTian/image2room/releases)
+![Node.js](https://img.shields.io/badge/Node.js-22.13%2B-43853d?logo=nodedotjs&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.11-3776ab?logo=python&logoColor=white)
+![Blender](https://img.shields.io/badge/Blender-4.2_LTS-e87d0d?logo=blender&logoColor=white)
+![Three.js](https://img.shields.io/badge/Three.js-WebGL_2-222222?logo=threedotjs)
+
+[English](README.md) · [安装 Skill](#一行安装-skill) · [Agent 使用手册](docs/CODING_AGENTS.md#中文使用指南) · [快速体验](#快速体验) · [Web Studio](#web-studio) · [Blender 建房](#blender-建房)
+
+<img src="docs/media/reading-room.png" width="49%" alt="内置阅读室的漫游视角，窗边有落地灯和蓝沙发"> <img src="docs/media/reading-room-top.png" width="49%" alt="阅读室俯视图，沙发和书桌之间留有通道">
+
+*[傍晚阅读室](skills/image2room/reading-room.json) · 同一间房的漫游与俯视实机画面*
+
+</div>
 
 ## 一行安装 Skill
 
-先装好 Node.js 22.13 或更高版本和 npm，在你要做房间的项目目录里运行
+在你的项目目录里运行下面的命令。[Image2Room Skill](skills/image2room/SKILL.md) 需要 Node.js 22.13+ 和 npm，无需 Blender 或额外的模型密钥。
 
 ```sh
 npx skills add ZeshenTian/image2room --skill image2room
 ```
 
-按提示选择使用的 Agent 和安装范围，在项目里新开会话。Codex 用 `$image2room`，Claude Code 用 `/image2room`。附上照片，试试这句话。
+按提示选择 Agent 和安装范围，在项目里新开会话。Codex 用 `$image2room`，Claude Code 用 `/image2room`。附上照片，试试这句话。
 
 > $image2room 保留照片左边的蓝沙发和窗户，右边放一张书桌，窗前留出能走过去的空地。做成傍晚，落地灯要能点亮和关闭。给我离线网页和可编辑的房间文件。
 
-<img src="docs/media/reading-room.png" width="49%" alt="内置阅读室的漫游视角，窗边有落地灯和蓝沙发"> <img src="docs/media/reading-room-top.png" width="49%" alt="阅读室俯视图，沙发和书桌之间留有通道">
+## 快速体验
 
-*这是自带的[阅读室示例](skills/image2room/reading-room.json)，下面的命令能生成同一间房。*
-
-## 不装 Agent，先玩一下
-
-有 Git 和 Node.js 就能跑，首次安装依赖需要联网。
+用 Git 和 Node.js 22.13+ 就能生成上图的阅读室，无需安装 Agent。首次安装依赖需要联网。
 
 ```sh
 git clone https://github.com/ZeshenTian/image2room.git
@@ -41,7 +52,7 @@ npm start
 | 已经改过的房间 | 把最新保存的 JSON 发给 Agent，说明只改哪里。保留原文件，方便对比。 |
 | 不支持 Skill 的编程工具 | 在克隆的仓库中让它先读 [SKILL.md](skills/image2room/SKILL.md)。[使用手册](docs/CODING_AGENTS.md#中文使用指南)有完整提示词和命令。 |
 
-Agent 负责看图、估算布局。本地程序检查摆放和通道，用 Three.js 生成家具及离线网页。**index.html** 可单独打开，**room.json** 用来继续修改。Skill 无需 Blender 或额外模型密钥。照片由你选择的 Agent 处理，适用它的隐私和计费规则。本地渲染器只计算照片摘要用于记录来源。
+Agent 负责看图、估算布局。本地程序检查摆放和通道，用 Three.js 生成家具及离线网页。**index.html** 可单独打开，**room.json** 用来继续修改。照片由你选择的 Agent 处理，适用它的隐私和计费规则。本地渲染器只计算照片摘要用于记录来源。
 
 ## Web Studio
 
@@ -70,6 +81,10 @@ npm run studio:build
 
 打开[本地 Studio](http://127.0.0.1:8787/)，选择 **Local → First Room**。服务没有登录保护，请只监听本机。用 Python CLI 直接识别自己的照片会将照片发给模型服务商，即使选 fast 也可能收费。详见[服务商配置](README.md#use-your-own-photo)。
 
+## 更多文档
+
 [架构](docs/ARCHITECTURE.md) · [排错](RUNBOOK.md) · [验收](docs/ACCEPTANCE.md) · [贡献](CONTRIBUTING.md) · [安全](SECURITY.md)
+
+## 许可证
 
 项目代码和 Skill 使用 [MIT](LICENSE)，Blender 工作进程使用 [GPL-3.0-or-later](engine/blender_worker/LICENSE)。另见[素材来源](docs/ASSETS.md)和[第三方声明](apps/studio/public/THIRD_PARTY_NOTICES.txt)。

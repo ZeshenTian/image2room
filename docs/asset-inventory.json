@@ -94,6 +94,16 @@
     "status": "documented",
     "sha256": "65f17558b8c6677bb41335f588c4ae5a605c2cb6f8d0f3db40da2e4298b58501"
   },
+  "docs/media/modern-living-day.png": {
+    "source": "Image2Room Studio screenshot of the bundled procedural Modern Living demo (docs/ASSETS.md)",
+    "status": "documented",
+    "sha256": "b0dbd663a9befe1744a487a37e359964b574598577c6aafafc400f2ce654d041"
+  },
+  "docs/media/modern-living-evening.png": {
+    "source": "Image2Room Studio screenshot of the bundled procedural Modern Living demo (docs/ASSETS.md)",
+    "status": "documented",
+    "sha256": "ffd48c6f8d5c50a51ee01ddf468362ac4beed271b18691ab46f967c676d9c689"
+  },
   "examples/first-room/proposals.json": {
     "source": "First Room annotations",
     "status": "documented",

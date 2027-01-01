@@ -82,3 +82,9 @@ The workers now use cached materials only when explicitly configured via
   Validation uses Pydantic and jsonschema. Local serving uses FastAPI and Uvicorn.
   Blender, Chromium, Python distributions, optional model weights, developer packages and provider
   responses are outside the source distribution. Review their own terms before bundling them.
+
+## Studio screenshots
+
+The two Modern Living PNGs in `docs/media/` are unmodified browser captures from
+the project's [round-trip test](../apps/studio/e2e/roundtrip.spec.mjs). They show
+the bundled procedural scene in day and evening lighting with Studio's own controls.

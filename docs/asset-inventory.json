@@ -104,6 +104,16 @@
     "status": "documented",
     "sha256": "ffd48c6f8d5c50a51ee01ddf468362ac4beed271b18691ab46f967c676d9c689"
   },
+  "docs/media/reading-room-top.png": {
+    "source": "Image2Room Skill, procedural reading-room.json captured in Chromium (docs/ASSETS.md)",
+    "status": "documented",
+    "sha256": "9d7d684cb4306261ed12a221b1d25503954a509e0f67d72a6a1a2511cb1625bd"
+  },
+  "docs/media/reading-room.png": {
+    "source": "Image2Room Skill, procedural reading-room.json captured in Chromium (docs/ASSETS.md)",
+    "status": "documented",
+    "sha256": "af88347ba3f86954d0fd5cf9b21521dfa37c58a232da49b75a514a486f6eb4ac"
+  },
   "examples/first-room/proposals.json": {
     "source": "First Room annotations",
     "status": "documented",

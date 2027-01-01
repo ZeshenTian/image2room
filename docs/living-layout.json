@@ -1,0 +1,13 @@
+{
+  "title": "Blue sofa by the window", "room_size_m": [4.6,4.5,2.8],
+  "lighting_preset":"daylight", "wall_color":"#eeeae2", "floor_color":"#bc8b58",
+  "openings":[{"id":"window","kind":"window","wall_index":2,"u_center_m":2.65,"width_m":2.6,"height_m":1.5,"z_min_m":0.8,"backdrop":"day_garden"}],
+  "objects":[
+    {"id":"sofa","category":"sofa","name":"Blue sofa","position":[-1.7,-0.6,0],"size":[2.1,0.85,0.85],"yaw_deg":-90,"color":"#064C90","catalog_index":0,"source":"visible"},
+    {"id":"tv","category":"tv_cabinet","name":"White TV cabinet","position":[1.98,-0.1,0],"size":[2.6,0.42,0.65],"yaw_deg":90,"color":"#eeeeee","catalog_index":23,"source":"visible"},
+    {"id":"chair","category":"chair","name":"White chair","position":[0.57,1.1,0],"size":[0.7,0.68,0.9],"yaw_deg":25,"color":"#fff9eb","catalog_index":1,"source":"visible"},
+    {"id":"plant","category":"plant","name":"Monstera","position":[1.72,1.68,0],"size":[0.7,0.7,1.05],"color":"#38693d","catalog_index":43,"source":"visible"},
+    {"id":"lamp","category":"lamp","name":"Floor lamp","position":[1.05,1.86,0],"size":[0.45,0.45,1.65],"catalog_index":30,"source":"visible","interaction":{"kind":"light","state":{"on":true}}}
+  ],
+  "unknowns":[{"zone":"near wall","description":"Outside the photo","strategy":"Use plain plaster"}]
+}

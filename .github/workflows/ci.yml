@@ -40,3 +40,8 @@ jobs:
           npm --prefix engine/node_tools ci --no-audit --no-fund
           npm --prefix apps/studio ci --no-audit --no-fund
           npm --prefix apps/studio run build
+
+      - name: Build and repack offline Skill rooms
+        run: |
+          npm --prefix skills/image2room ci --ignore-scripts --no-audit --no-fund
+          npm run test:skill

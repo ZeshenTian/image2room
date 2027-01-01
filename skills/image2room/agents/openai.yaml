@@ -1,0 +1,4 @@
+interface:
+  display_name: "Image2Room"
+  short_description: "Build a walkable 3D room from a photo or brief"
+  default_prompt: "Use $image2room to turn my photo into a walkable room and deliver offline HTML and editable JSON."

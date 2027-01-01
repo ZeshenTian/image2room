@@ -4,6 +4,9 @@
   "version": "1.1.0-rc.1",
   "description": "Build and edit WebGL rooms with day and evening lightmaps.",
   "scripts": {
+    "start": "npm --prefix skills/image2room ci --ignore-scripts --no-audit --no-fund && npm run room -- --demo",
+    "room": "node --experimental-strip-types skills/image2room/room.mjs",
+    "studio": "npm --prefix apps/studio ci --no-audit --no-fund && npm run studio:dev",
     "studio:dev": "npm --prefix apps/studio run dev",
     "studio:build": "npm --prefix apps/studio run build",
     "e2e": "node apps/studio/e2e/studio.spec.mjs",
@@ -11,6 +14,7 @@
     "audit:oss": ".venv/bin/python scripts/audit_oss_hygiene.py",
     "test:py": ".venv/bin/pytest -q",
     "verify:all": "npm run test:py && npm run audit:oss && npm run audit:assets -- --require-clear && npm run studio:build && npm run e2e",
-    "audit:assets": ".venv/bin/python scripts/audit_assets.py"
+    "audit:assets": ".venv/bin/python scripts/audit_assets.py",
+    "test:skill": "node --test tests/skill.test.mjs"
   }
 }

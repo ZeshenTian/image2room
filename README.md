@@ -1,52 +1,59 @@
-<div align="center">
-
 # Image2Room
 
-**Turn a single photo into a 3D room you can walk through and edit.**
+[简体中文](README.zh-CN.md) · [Coding Agent guide](docs/CODING_AGENTS.md) · [Skill](skills/image2room/SKILL.md) · [Web Studio](#web-studio) · [Blender](#rebuild-first-room)
 
-[![CI](https://github.com/ZeshenTian/image2room/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ZeshenTian/image2room/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/ZeshenTian/image2room?include_prereleases&color=16796f)](https://github.com/ZeshenTian/image2room/releases)
-![Python](https://img.shields.io/badge/Python-3.11-3776ab?logo=python&logoColor=white)
-![Blender](https://img.shields.io/badge/Blender-4.2_LTS-e87d0d?logo=blender&logoColor=white)
-![Three.js](https://img.shields.io/badge/Three.js-WebGL_2-222222?logo=threedotjs)
+**Give your coding agent a room photo or a description. Get a 3D room you can walk through, rearrange and open offline.**
 
-[Quick start](#quick-start) · [Build a room](#rebuild-first-room) · [Your own photo](#use-your-own-photo) · [How it works](#how-it-works) · [Documentation](#documentation)
+```sh
+npx skills add ZeshenTian/image2room --skill image2room
+```
 
-<img src="docs/media/modern-living-day.png" width="49%" alt="Modern Living in daylight with a blue sofa and a white chair by the window"> <img src="docs/media/modern-living-evening.png" width="49%" alt="The same living room in evening light">
+In **Codex**, start with `$image2room`. In **Claude Code**, use `/image2room`. Choose your agent and project when the installer asks, then open a new session there. The Skill needs Node.js 22.13+ and npm. It uses your agent's vision and needs no additional model key or Blender installation.
 
-*Modern Living · Day and evening views captured in Web Studio*
+> $image2room Keep the blue sofa and window in this photo. Add a desk on the right and a reading lamp I can switch off. Leave a clear path to the window. Give me the offline page and the editable room.
 
-</div>
+<img src="docs/media/reading-room.png" width="49%" alt="Walk view of a reading room with a blue sofa, a lamp and an evening skyline"> <img src="docs/media/reading-room-top.png" width="49%" alt="Top view showing the desk, sofa and clear central aisle">
 
-Image2Room reconstructs a room as a collection of individual 3D objects. Walk around the sofa, move a chair closer to the window, then export the new layout for another project. A single photo leaves some surfaces hidden, so room dimensions and furniture shapes are estimates.
+*Two views of the [bundled reading room](skills/image2room/reading-room.json). Run the demo below to open this exact layout.*
 
 ## Quick start
 
-Explore **Modern Living**, **Cozy Bedroom** and **Hotel Suite** with Node.js 22 and a WebGL 2 browser. The three rooms are prebuilt, so you can try the editor without Blender or an API key.
+Try the room without an agent. From a terminal with Git, Node.js 22.13+ and npm, run
 
-```bash
+```sh
 git clone https://github.com/ZeshenTian/image2room.git
 cd image2room
-npm --prefix apps/studio ci
-npm run studio:dev
+npm start
 ```
 
-Open the local URL printed by Vite. Use **WASD** to walk and drag to look around. Select **Before** to compare the room with the source photo.
+Open the printed **index.html** file in a WebGL 2 browser. Walk with **WASD**, drag to look around and click **Reading Floor Lamp**. Choose **俯视** for the floor plan. Select a piece of furniture, move it 10 cm, then click **保存** to download your edited JSON. The demo writes a new folder under `artifacts/` each time.
 
-| In Studio | What you can do |
+## Make your own room
+
+| What you have | Where to start |
 | --- | --- |
-| **Edit** | Select a piece of furniture, change its position or rotation, and undo or redo edits. |
-| **Day / Evening** | Compare the same layout under two lighting conditions. |
-| **Export GLB** | Take the geometry and materials into a 3D application. Studio keeps the lighting maps separate. |
-| **Export Spec** | Save the editable [scene JSON](packages/schema/scene_spec.v1.schema.json) for a later [rebake](examples/first-room/README.md#move-a-chair-and-take-it-with-you). |
+| A photo | Attach it to a vision-capable agent and describe what to keep or change. The agent estimates dimensions and hidden surfaces. |
+| A brief | Give the agent the room size, furniture and walking path. For example, ask for a 4 × 5 m study with a desk facing a window. |
+| A saved room | Attach the latest `room.json` and ask for one change. You can also import it with **导入** in the offline page. |
+| An agent without Skill support | Ask it to read [SKILL.md](skills/image2room/SKILL.md) in the clone. See [copyable prompts and CLI examples](docs/CODING_AGENTS.md). |
 
-Export before switching rooms or refreshing. Studio keeps unsaved edits in memory.
+The agent writes a layout. A local solver checks placement and walking space, then Three.js renders procedural furniture. **index.html** contains the entire preview. Keep **room.json** for edits. The Skill's renderer reads a photo only to record its hash. Your host agent handles image interpretation under its own privacy and billing terms.
+
+## Web Studio
+
+For GLB export, try the separate browser editor with three prebuilt rooms. From the clone, run
+
+```sh
+npm run studio
+```
+
+Open the URL printed by Vite. Try **Before**, **Day / Evening** and **Edit**. Export changes before refreshing. **Export GLB** saves geometry and materials. **Export Spec** saves [scene_spec.json](packages/schema/scene_spec.v1.schema.json) for rebaking. Studio uses separate lighting maps and a different JSON format from the Skill.
+
+<img src="docs/media/modern-living-day.png" width="49%" alt="Modern Living in daylight in Studio"> <img src="docs/media/modern-living-evening.png" width="49%" alt="The same Studio room in evening light">
 
 ## Rebuild First Room
 
-Build a bedroom from the [included photograph](apps/studio/public/demos/cozy-bedroom/before.jpg). The example supplies [manual annotations for nine objects](examples/first-room/README.md) so you can run the entire build locally **without an API key**.
-
-In addition to Node.js 22, install Python 3.11 and [Blender 4.2 LTS](https://www.blender.org/download/lts/4-2/). Put `blender` on your PATH or set `BLENDER_BIN` to the executable. Run these commands from the repository root in Bash on macOS or Linux.
+For a local Blender build, install Python 3.11 and [Blender 4.2 LTS](https://www.blender.org/download/lts/4-2/) alongside Node. Set `BLENDER_BIN` if Blender is outside your PATH. On macOS or Linux run these commands from the clone. The [bedroom photo and nine annotations](examples/first-room/README.md) let you build without a provider key.
 
 ```bash
 bash scripts/install.sh
@@ -57,37 +64,26 @@ npm run studio:build
 .venv/bin/image2room studio --host 127.0.0.1 --port 8787 --workspace artifacts/studio-rooms
 ```
 
-Open [Local Studio](http://127.0.0.1:8787/) and select **Local → First Room**. Keep this server on localhost because it has no authentication.
+Open [Local Studio](http://127.0.0.1:8787/), select **Local → First Room** and [move a chair and rebake](examples/first-room/README.md#move-a-chair-and-take-it-with-you). Keep the unauthenticated server on localhost.
 
-## Use your own photo
+### Use your own photo
 
-Set the provider and key in your shell. The CLI reads environment variables directly and does not load `.env` automatically.
+The Python CLI can call a vision provider directly. **This sends your photo to that provider and can incur charges**, even in fast mode. Choose an authorized photo and set `IMAGE2ROOM_VLM` and its corresponding key in your shell. The CLI does not load `.env` automatically.
 
-| Provider | `IMAGE2ROOM_VLM` | API key |
+| Provider | IMAGE2ROOM_VLM | Key variable |
 | --- | --- | --- |
 | Gemini (default) | `gemini` | `GEMINI_API_KEY` |
 | OpenAI | `openai` | `OPENAI_API_KEY` |
 | OpenRouter | `openrouter` | `OPENROUTER_API_KEY` |
 
-**Photo privacy and cost** · This command sends `room.jpg` to your vision provider and may incur charges. Only use photos you have permission to share. Fast mode skips external furniture generation but still calls the vision provider.
-
 ```bash
 .venv/bin/image2room build room.jpg --geometry lite --quality fast --out artifacts/studio-rooms/my-room
 ```
 
-Refresh Local Studio to see the new room. Optional [furniture refinement](docs/ARCHITECTURE.md#optional-paths) may send image crops to additional services.
+Refresh Local Studio. Optional [furniture refinement](docs/ARCHITECTURE.md#optional-paths) may send crops to other services.
 
-## How it works
-
-1. **Identify objects.** A vision model or a saved annotation file provides furniture locations, dimensions and colors.
-2. **Solve the layout.** The [layout solver](engine/pipeline/layout_solver.py) projects those hints into 3D, places objects on supporting surfaces and checks walking space.
-3. **Build in Blender.** Blender creates procedural meshes and bakes day and evening lighting. The build compresses the geometry into a GLB.
-4. **Edit in the browser.** [Web Studio](apps/studio/) uses Three.js to render the room and keeps each object linked to its scene record.
-
-## Documentation
+## Project resources
 
 [Architecture](docs/ARCHITECTURE.md) · [Troubleshooting](RUNBOOK.md) · [Quality checks](docs/ACCEPTANCE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-## License
-
-Project code is licensed under [MIT](LICENSE). Blender workers use [GPL-3.0-or-later](engine/blender_worker/LICENSE). See [asset provenance](docs/ASSETS.md) and [third-party notices](apps/studio/public/THIRD_PARTY_NOTICES.txt) for the bundled content.
+Project code and the Skill use [MIT](LICENSE). Blender workers use [GPL-3.0-or-later](engine/blender_worker/LICENSE). See [asset provenance](docs/ASSETS.md) and [third-party notices](apps/studio/public/THIRD_PARTY_NOTICES.txt).

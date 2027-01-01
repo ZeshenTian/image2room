@@ -1,0 +1,84 @@
+{
+  "source_image_sha256": "eda11a90e6c36342752ceeadede9e39ee81090408d9e0bc54f6d808f5928a363",
+  "room_type": "bedroom",
+  "geometry": {
+    "width_m": 4.4, "depth_m": 4.9, "height_m": 2.8, "horizon_v": 0.45,
+    "openings": [
+      {"kind": "window", "wall_idx": 2, "u_min": 1.95, "u_max": 3.85, "z_min": 0.64, "z_max": 2.55}
+    ]
+  },
+  "surfaces": {
+    "back_wall": {"material_kind": "painted_wall", "color_hex": "#B4A6AC"},
+    "left_wall": {"material_kind": "painted_wall", "color_hex": "#978B9A"},
+    "right_wall": {"material_kind": "painted_wall", "color_hex": "#998699"},
+    "ceiling": {"material_kind": "white_plaster", "color_hex": "#F7F1E5"},
+    "floor": {"material_kind": "wood", "color_hex": "#B79A7C"}
+  },
+  "window_features": {"mullion_grid": "2x1", "color_hex": "#F2EBDF"},
+  "furniture_proposals": [
+    {
+      "id": "double_bed", "category": "bed",
+      "bbox_uv": [0.18, 0.59, 1, 1], "anchor_uv": [0.81, 0.97],
+      "estimated_dims_m": {"width": 1.65, "depth": 2.05, "height": 0.48},
+      "support_type": "floor", "wall_snap_hint": "back_against_wall", "wall_side_in_image": "right_wall",
+      "primary_color_hex": "#FFFAEF", "secondary_color_hex": "#503952",
+      "style_notes": "Cream duvet and a dark plum headboard"
+    },
+    {
+      "id": "plum_pillows", "category": "pillow_set",
+      "bbox_uv": [0.57, 0.69, 0.95, 0.91], "anchor_uv": [0.76, 0.82],
+      "estimated_dims_m": {"width": 1.42, "depth": 0.41, "height": 0.18},
+      "support_type": "bed_top", "support_target_id": "double_bed",
+      "primary_color_hex": "#77476D", "secondary_color_hex": "#EDE3CE", "pillow_count": 2
+    },
+    {
+      "id": "reading_chair", "category": "chair",
+      "bbox_uv": [0.35, 0.65, 0.47, 0.84], "anchor_uv": [0.41, 0.74], "ground_uv": [0.4, 0.86],
+      "estimated_dims_m": {"width": 0.56, "depth": 0.55, "height": 0.89},
+      "support_type": "floor", "wall_snap_hint": "free_standing", "facing_in_image": "towards_front_right",
+      "primary_color_hex": "#F4E2BD", "secondary_color_hex": "#E7D6AE", "frame_color_hex": "#694B39",
+      "style_notes": "Upholstered seat with a warm ivory cushion"
+    },
+    {
+      "id": "tea_table", "category": "coffee_table",
+      "bbox_uv": [0.34, 0.77, 0.46, 0.84], "anchor_uv": [0.38, 0.8], "ground_uv": [0.33, 0.96],
+      "estimated_dims_m": {"width": 0.46, "depth": 0.38, "height": 0.44},
+      "support_type": "floor", "wall_snap_hint": "free_standing",
+      "primary_color_hex": "#825344", "secondary_color_hex": "#503637"
+    },
+    {
+      "id": "standing_lamp", "category": "floor_lamp",
+      "bbox_uv": [0.47, 0.48, 0.54, 0.78], "anchor_uv": [0.505, 0.59], "ground_uv": [0.53, 0.8],
+      "estimated_dims_m": {"width": 0.37, "depth": 0.37, "height": 1.56},
+      "support_type": "floor", "primary_color_hex": "#FFE8B6", "secondary_color_hex": "#765A48"
+    },
+    {
+      "id": "drapes", "category": "curtain",
+      "bbox_uv": [0.085, 0.005, 0.515, 0.88], "anchor_uv": [0.16, 0.49],
+      "estimated_dims_m": {"width": 2.63, "depth": 0.1, "height": 2.77},
+      "support_type": "window_trim", "wall_side_in_image": "back_wall", "parted_sides": true,
+      "primary_color_hex": "#654969", "secondary_color_hex": "#563545"
+    },
+    {
+      "id": "media_console", "category": "tv_cabinet",
+      "bbox_uv": [0, 0.53, 0.14, 0.99], "anchor_uv": [0.057, 0.8],
+      "estimated_dims_m": {"width": 0.97, "depth": 0.44, "height": 0.88},
+      "support_type": "floor", "wall_snap_hint": "back_against_wall", "wall_side_in_image": "left_wall",
+      "primary_color_hex": "#604049", "secondary_color_hex": "#402637"
+    },
+    {
+      "id": "small_tv", "category": "tv",
+      "bbox_uv": [0.029, 0.38, 0.126, 0.56], "anchor_uv": [0.08, 0.46],
+      "estimated_dims_m": {"width": 0.6, "depth": 0.13, "height": 0.45},
+      "support_type": "surface", "support_target_id": "media_console",
+      "primary_color_hex": "#36313D", "secondary_color_hex": "#A5958F"
+    },
+    {
+      "id": "framed_print", "category": "wall_art",
+      "bbox_uv": [0.825, 0.32, 0.99, 0.58], "anchor_uv": [0.91, 0.45],
+      "estimated_dims_m": {"width": 0.62, "depth": 0.04, "height": 0.58},
+      "support_type": "wall_mount", "wall_side_in_image": "right_wall", "elevation_m": 1.39,
+      "primary_color_hex": "#E4DCCF", "secondary_color_hex": "#553746", "pattern": "artwork"
+    }
+  ]
+}

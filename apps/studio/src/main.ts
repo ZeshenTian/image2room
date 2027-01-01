@@ -38,7 +38,7 @@ async function bootstrap() {
     state.canUndo = editor.canUndo();
     state.canRedo = editor.canRedo();
     state.hasCollision = editor.getHasCollision();
-    hud.syncUI(state);
+    hud.syncUI(state, viewer.getSpec()?.furniture ?? []);
   };
 
   const closeAllDrawersAndFocusCanvas = () => {
@@ -51,6 +51,10 @@ async function bootstrap() {
   const switchRoom = async (roomId: string, cacheBust = '') => {
     const room = state.rooms.find((r) => r.id === roomId);
     if (!room) return;
+    state.beforeActive = false;
+    state.interactionMode = 'walk';
+    viewer.setMode('walk');
+    editor.setEnabled(false);
     state.activeRoomId = room.id;
     state.loading = true;
     state.openDrawer = 'none';
@@ -58,7 +62,8 @@ async function bootstrap() {
     try {
       await viewer.loadRoom(room, cacheBust);
       editor.resetForNewRoom();
-      hud.setBeforeImageSrc(`${room.baseUrl.replace(/\/$/, '')}/before.jpg${cacheBust ? `?v=${cacheBust}` : ''}`);
+      hud.setBeforeImageSrc(room.hasBefore === false ? null :
+        `${room.baseUrl.replace(/\/$/, '')}/before.jpg${cacheBust ? `?v=${cacheBust}` : ''}`);
       hud.setNLStatus('');
     } catch (err) {
       hud.showToast(`Load failed: ${err instanceof Error ? err.message : String(err)}`);
@@ -80,6 +85,19 @@ async function bootstrap() {
 
   hud = new HudController({
     onSelectRoom: (id) => void switchRoom(id),
+    onSelectItem: (id) => editor.select(id),
+    onPosition: (axis, value) => {
+      const selected = viewer.getSpec()?.furniture.find(f => f.id === editor.getSelectedId());
+      if (!selected) return;
+      if (!Number.isFinite(value)) {
+        hud.showToast('Enter a position in meters');
+        sync();
+        return;
+      }
+      if (selected.position_world_m[axis] === value) return;
+      const [x, y, z] = selected.position_world_m;
+      editor.applyTransaction('Move', [{ op: 'move', id: selected.id, value: axis === 0 ? [value, y, z] : [x, value, z] }]);
+    },
     onSetMode: (mode) => {
       state.interactionMode = mode;
       state.openDrawer = mode === 'edit' ? 'edit' : 'none';
@@ -161,7 +179,9 @@ async function bootstrap() {
       sync();
     },
     onExportGlb: () => {
-      void editor.exportGlb().then(() => hud.showToast('Exported GLB'));
+      void editor.exportGlb()
+        .then(() => hud.showToast('Exported GLB'))
+        .catch(() => hud.showToast('GLB export failed. Save Export Spec before retrying.'));
     },
     onExportSpec: () => {
       editor.exportSceneSpec();
@@ -266,17 +286,19 @@ async function bootstrap() {
     },
   };
 
-  // Boot sequence: silent backend detection -> load rooms -> load first room
+  // Open a local result directly when the workspace contains one.
   const health = await client.detectBackend();
   state.backendMode = health.mode;
   try {
     state.rooms = await client.loadRooms(state.backendMode);
-  } catch {
+  } catch (error) {
     state.rooms = [] as RoomEntry[];
+    hud.showToast(error instanceof Error ? error.message : 'Room list unavailable');
   }
   sync();
   if (state.rooms.length > 0) {
-    await switchRoom(state.rooms[0].id);
+    const initial = state.rooms.find(r => r.source === 'local') ?? state.rooms[0];
+    await switchRoom(initial.id);
   } else {
     state.loading = false;
     sync();

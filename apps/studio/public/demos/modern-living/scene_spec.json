@@ -178,9 +178,7 @@
       "constraints_applied": [
         "floor_grounding",
         "wall_snap:wall_3"
-      ],
-      "asset_path": "assets/meshy/c6c5a97875bffd48/6e46b47ca159/model.glb",
-      "asset_provider": "meshy"
+      ]
     },
     {
       "id": "tv_cabinet_credenza",
@@ -272,9 +270,7 @@
       "constraints_applied": [
         "floor_grounding",
         "facing:towards_front_left"
-      ],
-      "asset_path": "assets/meshy/4f9ef33ae2ed937a/b89a325db651/model.glb",
-      "asset_provider": "meshy"
+      ]
     },
     {
       "id": "floor_plant_corner",
@@ -321,9 +317,7 @@
         "wall_snap:wall_2",
         "aabb_separated",
         "radiator_clear"
-      ],
-      "asset_path": "assets/meshy/f8b599fa58427963/0ad0ca044968/model.glb",
-      "asset_provider": "meshy"
+      ]
     },
     {
       "id": "floor_lamp_dome",
@@ -551,9 +545,7 @@
       ],
       "constraints_applied": [
         "surface_mount:tv_cabinet_credenza"
-      ],
-      "asset_path": "assets/meshy/c2de798b1a21d5d6/2df894884420/model.glb",
-      "asset_provider": "meshy"
+      ]
     },
     {
       "id": "throw_pillow_sofa",
@@ -732,5 +724,5 @@
       ]
     }
   ],
-  "quality_applied": "hero"
+  "quality_applied": "fast"
 }

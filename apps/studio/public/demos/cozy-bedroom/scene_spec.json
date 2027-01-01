@@ -144,25 +144,25 @@
       "dims_local_m": [
         1.8,
         2.1,
-        1.16
+        0.5
       ],
       "position_world_m": [
         0.83,
         2.55,
         0.0
       ],
-      "yaw_deg": -90.0,
+      "yaw_deg": 90,
       "snapped_wall": "wall_1",
       "primary_color_hex": "#f3f1ee",
       "secondary_color_hex": "#3d2b38",
-      "frame_color_hex": "#2c242a",
+      "frame_color_hex": "#503952",
       "accent_color_hex": "#6c426f",
       "pattern": "solid",
       "parted_sides": false,
       "pillow_count": 2,
       "elevation_m": 0.0,
       "view_index": 0,
-      "style_notes": "double bed with crisp white duvet",
+      "style_notes": "Double bed with crisp white duvet and plum headboard",
       "raw_anchor_world_m": [
         0.2434,
         3.4493,
@@ -178,9 +178,7 @@
       "constraints_applied": [
         "floor_grounding",
         "wall_snap:wall_1"
-      ],
-      "asset_path": "assets/meshy/c5052532c2206140/3f3d7bd8f6bd/model.glb",
-      "asset_provider": "meshy"
+      ]
     },
     {
       "id": "tv_cabinet",
@@ -270,9 +268,7 @@
       "constraints_applied": [
         "floor_grounding",
         "aabb_separated"
-      ],
-      "asset_path": "assets/meshy/3d7eb3d3dab17ee5/966e748ec6b8/model.glb",
-      "asset_provider": "meshy"
+      ]
     },
     {
       "id": "nightstand",
@@ -681,7 +677,51 @@
       "constraints_applied": [
         "surface_mount:side_table"
       ]
+    },
+    {
+      "id": "plum_pillows",
+      "category": "pillow_set",
+      "asset_tier": "hard_surface_bpy",
+      "support_type": "bed_top",
+      "support_target_id": "bed",
+      "dims_local_m": [
+        1.42,
+        0.41,
+        0.18
+      ],
+      "position_world_m": [
+        1.59,
+        2.55,
+        0.5
+      ],
+      "yaw_deg": 90.0,
+      "snapped_wall": null,
+      "primary_color_hex": "#77476D",
+      "secondary_color_hex": "#EDE3CE",
+      "frame_color_hex": "#EDE3CE",
+      "accent_color_hex": "#EDE3CE",
+      "pattern": "solid",
+      "parted_sides": false,
+      "pillow_count": 2,
+      "elevation_m": 0.0,
+      "view_index": 0,
+      "style_notes": "",
+      "raw_anchor_world_m": [
+        1.2672,
+        3.3734,
+        0.35
+      ],
+      "raw_depth_m": 3.639,
+      "bbox_uv": [
+        0.57,
+        0.69,
+        0.95,
+        0.91
+      ],
+      "constraints_applied": [
+        "surface_mount:bed"
+      ]
     }
   ],
-  "quality_applied": "hero"
+  "quality_applied": "fast"
 }

@@ -1,34 +1,40 @@
 #!/usr/bin/env bash
-# One-command local developer setup for image2room (macOS & Linux).
+# Install local project dependencies on macOS or Linux. No credentials required.
 set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-cd "$REPO_ROOT"
-
-echo "=== 1. Setting up Python 3.11+ virtual environment ==="
-if command -v uv >/dev/null 2>&1; then
-  uv venv .venv --python 3.11 || uv venv .venv
-  uv pip install --python .venv/bin/python -e ".[studio,dev]"
-else
-  python3 -m venv .venv
-  .venv/bin/pip install --upgrade pip
-  .venv/bin/pip install -e ".[studio,dev]"
+if ! command -v npm >/dev/null || ! node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 22 ? 0 : 1)'; then
+  echo "Install Node.js 22 or newer with npm, then rerun this script." >&2
+  exit 1
 fi
 
-echo "=== 2. Installing Node.js dependencies (GLB QA & Web Studio) ==="
-npm --prefix engine/node_tools install --no-audit --no-fund
-npm --prefix apps/studio install --no-audit --no-fund
-
-echo "=== 3. Checking Blender 4.2+ installation ==="
-if command -v blender >/dev/null 2>&1; then
-  blender --version | head -n 1
-elif [[ -x "/Applications/Blender.app/Contents/MacOS/Blender" ]]; then
-  /Applications/Blender.app/Contents/MacOS/Blender --version | head -n 1
+echo "=== 1. Python environment ==="
+if [[ ! -x .venv/bin/python ]]; then
+  if command -v python3.11 >/dev/null; then
+    python3.11 -m venv .venv
+  elif command -v uv >/dev/null; then
+    uv venv .venv --python 3.11
+  else
+    python3 -m venv .venv
+  fi
+fi
+.venv/bin/python -c 'import sys; sys.version_info >= (3, 11) or sys.exit("Python 3.11+ required in .venv")'
+if command -v uv >/dev/null; then
+  uv pip install --python .venv/bin/python "pip>=26.2" "setuptools>=84.1" -e ".[studio,dev]"
 else
-  echo "WARNING: Blender 4.2+ not found on PATH. Install Blender 4.2 LTS or 5.x to build/rebake rooms locally."
+  .venv/bin/python -m pip install --upgrade pip setuptools
+  .venv/bin/python -m pip install -e ".[studio,dev]"
 fi
 
-echo "=== Setup complete! ==="
-echo "Next steps:"
-echo "  cp .env.example .env"
-echo "  .venv/bin/image2room studio      # Launch Local Web Studio at http://127.0.0.1:8787"
+echo "=== 2. Locked GLB and Studio dependencies ==="
+npm --prefix engine/node_tools ci --no-audit --no-fund
+npm --prefix apps/studio ci --no-audit --no-fund
+
+echo "=== 3. Blender availability ==="
+.venv/bin/python -c 'from engine.pipeline.blender import discover
+import subprocess
+try:
+    print(subprocess.check_output([discover(), "--version"], text=True).splitlines()[0])
+except RuntimeError as error:
+    print(f"WARNING: {error} before building rooms.")'
+echo "Next: npm run studio:build, then follow Rebuild First Room in README.md."

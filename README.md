@@ -1,133 +1,111 @@
-# image2room
+# Image2Room
 
-**Turn 1 indoor photo (or 3–8 multi-view photos) into a lightweight (`< 4 MB`), editable, 60 FPS WebGL 3D room with dual baked lightmaps.**
+Turn an indoor photo into a walkable 3D room. Move furniture in a browser and take the edits with you as scene JSON and a GLB.
 
-[![Live Web Studio Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-2563eb?style=for-the-badge)](https://zeshentian.github.io/image2room/)
-[![License: MIT + GPL-3.0 Worker](https://img.shields.io/badge/License-MIT%20%2B%20GPL--3.0%20Worker-181818?style=for-the-badge)](#license--process-isolation)
-[![CI](https://github.com/ZeshenTian/image2room/actions/workflows/ci.yml/badge.svg)](https://github.com/ZeshenTian/image2room/actions/workflows/ci.yml)
+| What you want to do | Where to start | What you need |
+| --- | --- | --- |
+| Walk through a finished room | [Open the Web Studio preview](https://zeshentian.github.io/image2room/) | A WebGL 2 browser. This loads prebuilt rooms. |
+| Build a room on your computer | [Rebuild First Room](#rebuild-first-room) | No account or API key. The example supplies one photo and **manual furniture annotations** in place of live recognition. |
+| Start with your own photo | [Use your own photo](#use-your-own-photo) | An online vision provider and a key. The provider receives your image and may charge you, even in fast mode. |
 
-<p align="center">
-  <img src="docs/media/hero-photo-to-room.gif" alt="Photo to walkable 60 FPS WebGL 3D rooms" width="100%" />
-</p>
+## Rebuild First Room
 
-**[Try the Live Browser Studio (Zero Install, 3 CC0 Rooms) →](https://zeshentian.github.io/image2room/)**
+Start at the root of a fresh checkout containing [the example](examples/first-room/README.md).
+Use Python 3.11 with `venv`, Node.js 22 with npm and [Blender 4.2 LTS](https://www.blender.org/download/lts/4-2/).
+The commands use Bash and a Unix-style virtual environment. Put `blender` on PATH or set
+`BLENDER_BIN` to the executable. The standard macOS app location is detected automatically.
+Installation downloads dependencies. The example then runs locally with CPU baking.
+You can leave all provider variables unset and skip creating `.env`.
 
----
-
-## Why `image2room`?
-
-Most photo-to-3D pipelines output either 200 MB uneditable point/splat captures or single floating objects without a walkable room. `image2room` reconstructs a structured, editable `scene_spec.v1.json` contract, solves floor/wall physics, bakes **Day & Evening Cycles lightmaps** via an isolated Blender worker, and exports a clean `< 4 MB` Meshopt-compressed `.glb` that runs at 60 FPS in Three.js.
-
-| Capability | **image2room** | 3D Gaussian Splatting | Generative World Models | Pure Image-to-3D |
-|---|---|---|---|---|
-| **Typical Web Bundle Size** | **0.8 – 2.2 MB** (`GLB + WebP`) | 50 – 500 MB | Video stream / heavy mesh | 5 – 30 MB per object |
-| **Individual Furniture Editing** | **Move / Rotate / Scale / Recolor / Delete / Undo** | Locked splat cloud | Re-generate entire scene | Single object only |
-| **Natural-Language Room Edits** | **Schema-validated `ScenePatchOp[]`** | Not supported | Prompt-only re-roll | Not supported |
-| **Day ↔ Evening Lighting** | **Dual baked UV1 lightmaps (instant blend)** | Baked into capture time | Re-render required | Static texture |
-| **Zero-Collision Walkability** | **BVH Gate 1 + Three.js BVH walk bounds** | Camera rails / clipping | Variable | No room shell |
-| **Export Standard** | **Clean `.glb` + `scene_spec.v1.json`** | `.ply` / `.splat` | Proprietary | Object `.glb` |
-
----
-
-## Interactive Web Studio & Natural-Language Editing
-
-Walk around with `WASD` or touch joystick, switch between **Day** and **Evening** baked lighting in real time, drag/recolor furniture with `TransformControls`, apply natural-language edits with full `Undo / Redo`, drag-and-drop custom `.glb` models, and export `.glb` or `scene_spec.json`.
-
-<p align="center">
-  <img src="docs/media/hero-edit-and-rebake.gif" alt="Interactive editing, natural-language room edits, and Day-Evening lighting" width="100%" />
-</p>
-
-## Optional 3D Hero Furniture Refinement
-
-`image2room` works **100% free** in `--quality fast` procedural mode. When you want higher-fidelity hero furniture (sofas, armchairs, beds, plants), enable `--quality hero` with **Meshy**, **Tripo**, or a **Custom HTTP** provider—complete with studio-reference cleanup, strict credit caps (`--max-credits`), content-hash caching, and automatic fallback to `fast` if a key is missing or credits hit zero.
-
-<p align="center">
-  <img src="docs/media/hero-meshy-refine.gif" alt="Photo crop to studio reference to Meshy 3D asset baked in room" width="100%" />
-</p>
-
----
-
-## Verified Showcase Rooms (CC0 1.0)
-
-Every demo bundled in `apps/studio/public/demos/` uses verified **CC0 1.0** photographs (see each room's `LICENSE_SOURCE.txt`) and passes all 5 automated gates (`Gate 1` BVH physics, `Gate 2` static GLB/VRAM/UVs, `Gate 3` visual sanity, `Gate 4` 3-view blind review `>= 7.5/10`, `Gate 5` real-GPU WebGL QA):
-
-| Demo Room | Input | Gate 1 Physics | GLB / Total Bundle | Decoded VRAM | Gate 4 (3-View Blind) | Gate 5 WebGL |
-|---|---|---|---|---|---|---|
-| **[Modern Living](https://zeshentian.github.io/image2room/)** | 1 photo (`lite`) | PASS (`0` clip, `6.65 m²`) | **1.95 MB** / 2.14 MB | 43 MB | **7.58 / 10** | **60.0 FPS** (`31 DC`) |
-| **[Cozy Bedroom](https://zeshentian.github.io/image2room/)** | 1 photo (`lite`) | PASS (`0` clip) | **0.81 MB** / 0.89 MB | 38 MB | **7.50 / 10** | **60.0 FPS** (`28 DC`) |
-| **[Hotel Suite](https://zeshentian.github.io/image2room/)** | 4 photos (`metric`) | PASS (`0` clip, `12.20 m²`) | **1.21 MB** / 1.37 MB | 39 MB | **7.83 / 10** | **60.0 FPS** (`33 DC`) |
-
-> **Honest Testing & Provider Disclosure**
-> - **WebGL Hardware Boundary**: Gate 5 & Studio E2E frame rates (`58–60 FPS`, `isSoftware=false`) were measured on Apple M4 headless Metal Chromium (desktop `1280×800` and mobile viewport simulation). Automated real-device iPhone Safari and Android WeChat WebView runs are not yet included in CI.
-> - **3D Provider Disclosure**: Showcase hero furniture meshes were generated via the **Meshy v2** adapter. The **Tripo v2** adapter (`engine/pipeline/providers/tripo.py`) is verified by full `upload → submit → poll` contract tests and `balance == 0` automatic fallback tests (`tests/test_providers.py`).
-
----
-
-## 3-Minute Quickstart
-
-### Prerequisites
-- **Python 3.11+**, **Node.js 22+**, and **Blender 4.2 LTS – 5.x** (CPU Cycles + OpenImageDenoise; keep `BLENDER_STUDIO_GPU=0` on Apple Silicon).
-
-### 1. Install
 ```bash
-git clone https://github.com/ZeshenTian/image2room.git
-cd image2room
 bash scripts/install.sh
-cp .env.example .env
-# Add GEMINI_API_KEY (or OPENAI_API_KEY / OPENROUTER_API_KEY) to .env
-```
-
-### 2. Build Your First Room
-```bash
-# Single photo, free procedural fast mode
-.venv/bin/image2room build path/to/room.jpg --out artifacts/my-room --geometry lite --quality fast
-
-# Optional: refine hero furniture with Meshy or Tripo (strict credit budget guard)
-.venv/bin/image2room build path/to/room.jpg --out artifacts/my-room --geometry lite --quality hero --provider meshy --max-credits 90
-```
-
-### 3. Edit with Natural Language or Launch Local Web Studio
-```bash
-# Natural-language edit + lightmap re-bake
-.venv/bin/image2room edit artifacts/my-room --prompt "Paint the walls sage green and rotate the armchair toward the sofa" --rebake
-
-# Launch full Local Studio (photo upload, SSE progress, visual editing, 3D refine & rebake)
 npm run studio:build
-.venv/bin/image2room studio --host 127.0.0.1 --port 8787
+.venv/bin/image2room build apps/studio/public/demos/cozy-bedroom/before.jpg \
+  --reuse-proposals examples/first-room/proposals.json \
+  --geometry lite --quality fast --out artifacts/studio-rooms/first-room
+.venv/bin/image2room studio --host 127.0.0.1 --port 8787 --workspace artifacts/studio-rooms
 ```
 
----
+Keep the terminal running and open [Local Studio](http://127.0.0.1:8787/).
+The build checks the [photo](apps/studio/public/demos/cozy-bedroom/before.jpg) against the
+[annotations](examples/first-room/proposals.json), estimates the room, solves nine furniture placements,
+builds procedural meshes, bakes day and evening lighting in Blender and compresses the GLB with Meshopt.
+Expect an approximate layout. The example uses no furniture from the prebuilt demos.
 
-## Architecture
+In `artifacts/studio-rooms/first-room/` look for `scene_spec.json`, `room.glb`, `camera.json`,
+`lightmap_day.webp` and `lightmap_evening.webp`. Check `gate_pass` in both `gate1.json` and
+`gate2.json`. Preserve this directory. To try a different annotation, build into a fresh location.
 
-```mermaid
-flowchart LR
-  Photo["1 Photo (lite) or 3-8 Photos (metric)"] --> VLM["VLM Semantic Extraction<br/>engine/pipeline/vlm/"]
-  VLM --> Solver["Geometry & Physics Solver<br/>layout_solver.py"]
-  Solver --> Spec["scene_spec.v1.json<br/>Pydantic + JSON Schema"]
-  Spec --> Hero["3D Asset Routing<br/>Meshy / Tripo / Custom / Fast"]
-  Hero --> Blender["Blender Worker (GPL-3.0)<br/>Subprocess ONLY · zero bpy in MIT"]
-  Blender --> Opt["Meshopt + WebP + Gate 1-5<br/>engine/node_tools/"]
-  Opt --> Studio["Three.js Web Studio<br/>apps/studio/ (Static & Local)"]
-  Studio -->|"ScenePatchOp[]"| Spec
+## Move a chair and take it with you
+
+1. Open the room selector at the top left and choose **First Room** with the **Local** label.
+   If only the demos appear, check the [local room list](http://127.0.0.1:8787/api/rooms).
+   It should contain `first-room` with `source` set to `local`. The local build keeps your input photo outside the viewer.
+2. Walk with **W A S D**, drag to look around and toggle **Day / Evening**. Look down a little to see the chair.
+3. Select **Edit**, choose `reading_chair` in **Furniture**, set **X (m)** to `-0.75` and press Enter.
+   Try **Undo** and **Redo**. Leave the chair at `-0.75` to keep the walkway open.
+4. Select **Export Spec** and **Export GLB**. The downloads are `first-room_scene_spec.json`
+   and `first-room_edited.glb`. Export before reloading or switching rooms. Browser edits are in memory.
+
+To check the downloaded JSON from the repository root, use the following if your browser saves to `~/Downloads`.
+
+```bash
+.venv/bin/python - <<'PY'
+from pathlib import Path
+from packages.schema.models import Scene
+room = Scene.model_validate_json((Path.home() / "Downloads/first-room_scene_spec.json").read_bytes())
+chair = next(item for item in room.furniture if item.id == "reading_chair")
+print(chair.position_world_m, chair.yaw_deg)
+assert abs(chair.position_world_m[0] + 0.75) < 0.01
+PY
 ```
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md), and [RUNBOOK.md](RUNBOOK.md) for deep dives.
+The JSON is a [v1 scene](packages/schema/scene_spec.v1.schema.json) in meters, with Z up.
+Use a local glTF viewer that supports WebP and quantized meshes to reopen the GLB.
+The `reading_chair` node uses Three.js coordinates `(X, Z, −Y)` and has the same X.
+The GLB contains geometry and materials. The Studio lighting switch uses separate lightmaps.
+Studio has no JSON import button. To update the shadows and open the saved edit in Studio,
+run this in a second terminal at the repository root. First Room uses procedural furniture,
+so the downloaded JSON is enough. Use a fresh folder to preserve the original.
 
----
+```bash
+mkdir artifacts/studio-rooms/moved-chair &&
+  cp "$HOME/Downloads/first-room_scene_spec.json" artifacts/studio-rooms/moved-chair/scene_spec.json &&
+  .venv/bin/image2room rebake artifacts/studio-rooms/moved-chair
+```
 
-## Provider Plugin Ecosystem
+After the bake finishes, reload Studio, select **Moved Chair** under **Local** and check the chair's X.
+Use another folder name throughout if `moved-chair` already exists.
+The [runbook](RUNBOOK.md) includes an automated browser download and independent Three.js readback check.
 
-- **Vision LLMs (`IMAGE2ROOM_VLM`)**: `gemini`, `openai`, `openrouter` (configured via environment variables).
-- **3D Hero Assets (`--provider`)**:
-  - `meshy`: Meshy OpenAPI v2 (`MESHY_API_KEY`)
-  - `tripo`: Tripo OpenAPI v2 (`TRIPO_API_KEY`)
-  - `custom`: Bring your own HTTP 3D service (`IMAGE2ROOM_ASSET_ENDPOINT`)
+## Use your own photo
 
----
+Only use images you have permission to send. For live recognition choose `IMAGE2ROOM_VLM`
+(`gemini` by default, `openai` or `openrouter`) and supply the corresponding `GEMINI_API_KEY`,
+`OPENAI_API_KEY` or `OPENROUTER_API_KEY` in the process environment. [Variable names](.env.example)
+are a reference. The CLI does not load `.env` automatically.
 
-## License & Process Isolation
+For a single authorized image saved as `room.jpg`, the following **calls the configured vision service**.
 
-- **MIT License** ([LICENSE](LICENSE)): `packages/schema/`, `engine/pipeline/`, `engine/node_tools/`, `apps/studio/`, `scripts/`, `docs/`, `tests/`.
-- **GPL-3.0-or-later** ([engine/blender_worker/LICENSE](engine/blender_worker/LICENSE)): `engine/blender_worker/` Blender automation scripts.
-- **Process Boundary**: Zero `import bpy` exists outside `engine/blender_worker/`. All Blender calls execute in isolated subprocesses over JSON and file paths—verified automatically on every commit by `tests/test_pipeline.py` and `scripts/audit_oss_hygiene.py`.
+```bash
+.venv/bin/image2room build room.jpg --geometry lite --quality fast --out artifacts/studio-rooms/my-room
+```
+
+`fast` skips external 3D furniture generation. Only matching `--reuse-proposals` skips photo recognition.
+Online language edits and review can also incur charges. Detailed furniture and refinement may send
+image crops to Meshy, Tripo or a configured provider and consume credits. These optional workflows
+are outside the keyless example. See [architecture](docs/ARCHITECTURE.md) for the boundaries.
+
+## Get help or contribute
+
+- [Troubleshoot a build](RUNBOOK.md) or [report a reproducible bug](https://github.com/ZeshenTian/image2room/issues/new?template=bug_report.md).
+  Start with the [offline template](.github/ISSUE_TEMPLATE/bug_report.md). Omit private photos, secrets and full logs.
+- [Make a first contribution](CONTRIBUTING.md) or [suggest a feature](.github/ISSUE_TEMPLATE/feature_request.md).
+  Follow [private reporting instructions](SECURITY.md) for security issues.
+- [Quality checks](docs/ACCEPTANCE.md) distinguish local build checks, hardware tests and showcase review.
+  [Scope](docs/PRD.md) and [status](docs/PROGRESS.md) describe current limits.
+
+Project code uses the [MIT license](LICENSE) with [GPL-3.0-or-later Blender workers](engine/blender_worker/LICENSE).
+See [third-party notices](apps/studio/public/THIRD_PARTY_NOTICES.txt) and the [asset inventory](docs/ASSETS.md)
+before reuse. This version replaces earlier demo models and lighting with procedural builds.
+The online preview may still show an earlier release.

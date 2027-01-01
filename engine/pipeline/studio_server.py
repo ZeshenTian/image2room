@@ -11,11 +11,12 @@ import time
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from PIL import Image
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -24,6 +25,8 @@ from engine.pipeline.vlm.nl_editor import apply_patch_ops, nl_edit_scene
 from packages.schema.models import Scene
 
 SAFE_ID_RE = re.compile(r"^[a-zA-Z0-9_-]{1,96}$")
+VIEWER_FILES = {"room.glb", "scene_spec.json", "camera.json", "before.jpg",
+                "lightmap_day.webp", "lightmap_evening.webp"}
 
 
 def _detect_blender_info() -> dict[str, Any]:
@@ -31,7 +34,7 @@ def _detect_blender_info() -> dict[str, Any]:
         binary = discover()
         proc = subprocess.run([binary, "--version"], capture_output=True, text=True, timeout=10, check=False)
         first = (proc.stdout or "").splitlines()[0].strip() if proc.stdout else ""
-        return {"available": True, "binary": str(binary), "version": first or "detected"}
+        return {"available": True, "binary": Path(binary).name, "version": first or "detected"}
     except Exception:
         return {"available": False, "binary": None, "version": None}
 
@@ -101,10 +104,20 @@ def create_app(
     demos_root = (demos_dir or (repo_root / "apps" / "studio" / "public" / "demos")).resolve()
     dist_root = (static_dist_dir or (repo_root / "apps" / "studio" / "dist")).resolve()
 
-    app = FastAPI(title="image2room Local Studio API", version="1.0.0")
+    app = FastAPI(title="image2room Local Studio API", version="1.1.0-rc.1")
+    dev_origins = ["http://127.0.0.1:5173", "http://localhost:5173"]
+
+    @app.middleware("http")
+    async def check_browser_origin(request: Request, call_next):
+        origin = request.headers.get("origin")
+        if request.method == "POST" and origin and origin not in dev_origins:
+            if origin != f"{request.url.scheme}://{request.url.netloc}":
+                return JSONResponse({"detail": "Untrusted browser origin"}, status_code=403)
+        return await call_next(request)
+
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
+        allow_origins=dev_origins,
         allow_methods=["*"],
         allow_headers=["*"],
     )
@@ -115,26 +128,31 @@ def create_app(
         if not SAFE_ID_RE.match(room_id):
             raise HTTPException(status_code=400, detail="Invalid room_id")
         local_dir = rooms_root / room_id
+        if local_dir.is_symlink():
+            raise HTTPException(status_code=404, detail="Room not found")
         if local_dir.is_dir():
             return local_dir, False
         demo_dir = demos_root / room_id
-        if demo_dir.is_dir():
+        if not demo_dir.is_symlink() and demo_dir.is_dir():
             return demo_dir, True
         raise HTTPException(status_code=404, detail=f"Room '{room_id}' not found")
 
     def _load_scene(room_id: str) -> tuple[Path, bool, dict[str, Any]]:
         rdir, is_demo = _resolve_room_dir(room_id)
         spec_path = rdir / "scene_spec.json"
-        if not spec_path.is_file():
+        if spec_path.is_symlink() or not spec_path.is_file():
             raise HTTPException(status_code=404, detail=f"scene_spec.json missing for '{room_id}'")
         return rdir, is_demo, json.loads(spec_path.read_text(encoding="utf-8"))
 
     @app.get("/api/health")
-    def health() -> dict[str, Any]:
+    def health(probe: bool = False) -> dict[str, Any]:
+        if probe:
+            # Detect the backend even when a cold Blender process takes seconds to start.
+            return {"ok": True, "mode": "local-studio"}
         return {
             "ok": True,
             "mode": "local-studio",
-            "version": "1.0.0",
+            "version": "1.1.0-rc.1",
             "blender": _detect_blender_info(),
             "providers": {
                 "meshy": bool(os.getenv("MESHY_API_KEY")),
@@ -154,13 +172,15 @@ def create_app(
         if manifest_path.is_file():
             try:
                 manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-                for entry in manifest.get("rooms", manifest if isinstance(manifest, list) else []):
+                for entry in (manifest if isinstance(manifest, list) else manifest.get("rooms", [])):
                     rooms.append({**entry, "source": "demo"})
             except json.JSONDecodeError:
                 pass
 
         for sub in sorted(rooms_root.iterdir()):
-            if not sub.is_dir() or not (sub / "room.glb").is_file():
+            if (not SAFE_ID_RE.fullmatch(sub.name) or sub.is_symlink()
+                    or not sub.is_dir() or not (sub / "room.glb").is_file()
+                    or (sub / "room.glb").is_symlink() or (sub / "scene_spec.json").is_symlink()):
                 continue
             rooms.append(
                 {
@@ -168,8 +188,8 @@ def create_app(
                     "title": sub.name.replace("-", " ").title(),
                     "source": "local",
                     "baseUrl": f"/local-rooms/{sub.name}",
-                    "hasEvening": (sub / "lightmap_evening.webp").is_file(),
-                    "hasBefore": (sub / "before.jpg").is_file(),
+                    "hasEvening": (sub / "lightmap_evening.webp").is_file() and not (sub / "lightmap_evening.webp").is_symlink(),
+                    "hasBefore": (sub / "before.jpg").is_file() and not (sub / "before.jpg").is_symlink(),
                 }
             )
         return {"rooms": rooms}
@@ -178,32 +198,46 @@ def create_app(
     async def start_build(
         files: list[UploadFile] = File(...),
         name: str = Form("my-room"),
-        geometry: str = Form("lite"),
-        quality: str = Form("fast"),
-        provider: str = Form("meshy"),
-        max_credits: int = Form(90),
-        bake_samples: int = Form(48),
+        geometry: Literal["lite", "metric"] = Form("lite"),
+        quality: Literal["fast", "hero", "ultra"] = Form("fast"),
+        provider: Literal["meshy", "tripo", "custom"] = Form("meshy"),
+        max_credits: int = Form(90, ge=0),
+        bake_samples: int = Form(48, ge=1, le=4096),
     ) -> dict[str, Any]:
-        if not files or len(files) > 8:
-            raise HTTPException(status_code=400, detail="Upload 1 photo (lite) or 3-8 photos (metric)")
-        if geometry == "lite" and len(files) != 1:
+        if not (len(files) == 1 or 3 <= len(files) <= 8):
+            raise HTTPException(400, "Upload 1 photo or 3-8 photos")
+        if len(files) > 1:
             geometry = "metric"
 
-        room_id = f"{_safe_slug(name)}-{uuid.uuid4().hex[:5]}"
+        formats = {".jpg": "JPEG", ".jpeg": "JPEG", ".png": "PNG", ".webp": "WEBP"}
+        for up in files:
+            fmt = formats.get(Path(up.filename or "").suffix.lower())
+            if not fmt or up.content_type != "image/" + fmt.lower():
+                raise HTTPException(400, "Expected JPEG, PNG or WebP with matching type")
+            if up.size is None or up.size > 20 * 1024 * 1024:
+                raise HTTPException(413, "Maximum photo size is 20 MiB")
+            try:
+                with Image.open(up.file, formats=[fmt]) as image:
+                    if image.width * image.height > 40_000_000:
+                        raise HTTPException(413, "Maximum photo resolution is 40 MP")
+                    image.verify()
+                await up.seek(0)
+            except (OSError, ValueError, SyntaxError, Image.DecompressionBombError) as exc:
+                raise HTTPException(400, "Invalid photograph") from exc
+
+        room_id = f"{_safe_slug(name)}-{uuid.uuid4().hex[:12]}"
         room_dir = rooms_root / room_id
+        room_dir.mkdir()
         src_dir = room_dir / "source"
-        src_dir.mkdir(parents=True, exist_ok=True)
+        src_dir.mkdir()
         saved_paths: list[Path] = []
         for idx, up in enumerate(files):
-            ext = Path(up.filename or "photo.jpg").suffix.lower() or ".jpg"
-            if ext not in (".jpg", ".jpeg", ".png", ".webp"):
-                raise HTTPException(status_code=400, detail=f"Unsupported image type: {ext}")
+            ext = Path(up.filename).suffix.lower()
             dest = src_dir / f"view_{idx:02d}{ext}"
             dest.write_bytes(await up.read())
             saved_paths.append(dest)
-        # Keep primary photo copy as before.jpg for Before/After comparison
-        if saved_paths:
-            (room_dir / "before.jpg").write_bytes(saved_paths[0].read_bytes())
+        with Image.open(saved_paths[0]) as photo:
+            photo.convert("RGB").save(room_dir / "before.jpg", quality=90)
 
         job_id = uuid.uuid4().hex[:12]
         job = JobState(job_id=job_id, kind="build", room_id=room_id)
@@ -393,9 +427,9 @@ def create_app(
     def serve_local_room_file(room_id: str, file_path: str) -> FileResponse:
         if not SAFE_ID_RE.match(room_id):
             raise HTTPException(status_code=400, detail="Invalid room_id")
-        base = (rooms_root / room_id).resolve()
-        target = (base / file_path).resolve()
-        if not str(target).startswith(str(base)) or not target.is_file():
+        base = rooms_root / room_id
+        target = base / file_path
+        if file_path not in VIEWER_FILES or base.is_symlink() or target.is_symlink() or not target.is_file():
             raise HTTPException(status_code=404, detail="Asset not found")
         return FileResponse(target)
 

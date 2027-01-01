@@ -275,6 +275,21 @@ export class RoomViewer {
       }
     });
 
+    // Meshopt quantization can center a node inside the mesh. Keep that transform
+    // on the geometry and move a parent at the v1 support point instead.
+    for (const item of spec.furniture) {
+      const mesh = this.furnitureRoots.get(item.id);
+      if (!mesh) continue;
+      const pivot = new THREE.Group();
+      pivot.name = item.id;
+      const [x, y, z] = item.position_world_m;
+      pivot.position.set(x, z, -y);
+      pivot.rotation.y = THREE.MathUtils.degToRad(item.yaw_deg);
+      root.add(pivot);
+      mesh.name = `${item.id}__geometry`;
+      pivot.attach(mesh);
+      this.furnitureRoots.set(item.id, pivot);
+    }
     this.roomGroup.add(root);
 
     // Compute walkable room bounds from scene_spec (Blender XY -> Three X, -Z)

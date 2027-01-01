@@ -107,8 +107,7 @@ def setup_agx_color_management(
 
 def run_compositor_oidn(scene: bpy.types.Scene, raw_img: bpy.types.Image, out_exr_path: Path) -> None:
     """
-    Run Blender 5.3.0 CompositorNodeDenoise (OIDN) via Scene.compositing_node_group.
-    Replaces removed Blender 4.x scene.node_tree / CompositorNodeComposite API.
+    Run OIDN through the active compositor output on Blender 4.2 and 5.x.
     """
     orig_res_x = scene.render.resolution_x
     orig_res_y = scene.render.resolution_y
@@ -124,6 +123,8 @@ def run_compositor_oidn(scene: bpy.types.Scene, raw_img: bpy.types.Image, out_ex
     orig_vl_use = [vl.use for vl in scene.view_layers]
 
     ng_name = "__IRB_CompDenoise__"
+    temporary_nodes = []
+    replaced_links = []
     try:
         scene.render.resolution_x = raw_img.size[0]
         scene.render.resolution_y = raw_img.size[1]
@@ -142,16 +143,27 @@ def run_compositor_oidn(scene: bpy.types.Scene, raw_img: bpy.types.Image, out_ex
             ng = scene.node_tree
 
         n_img = ng.nodes.new("CompositorNodeImage")
+        temporary_nodes.append(n_img)
         n_img.image = raw_img
         n_den = ng.nodes.new("CompositorNodeDenoise")
+        temporary_nodes.append(n_den)
         if n_den.inputs.get("HDR"):
             n_den.inputs["HDR"].default_value = True
         if n_den.inputs.get("Prefilter"):
             n_den.inputs["Prefilter"].default_value = "Accurate"
-        n_out = ng.nodes.new("NodeGroupOutput" if modern else "CompositorNodeComposite")
-
         ng.links.new(n_img.outputs["Image"], n_den.inputs["Image"])
-        ng.links.new(n_den.outputs["Image"], n_out.inputs["Image"])
+        # Blender 4.2 creates a default Composite node. A second one can be
+        # ignored, writing the disabled Render Layers result (all black).
+        outputs = [] if modern else [node for node in ng.nodes if node.type == "COMPOSITE"]
+        if not outputs:
+            outputs = [ng.nodes.new("NodeGroupOutput" if modern else "CompositorNodeComposite")]
+            temporary_nodes.extend(outputs)
+        for output in outputs:
+            socket = output.inputs["Image"]
+            for link in list(socket.links):
+                replaced_links.append((link.from_socket, socket))
+                ng.links.remove(link)
+            ng.links.new(n_den.outputs["Image"], socket)
 
         scene.render.image_settings.file_format = "OPEN_EXR"
         scene.render.image_settings.color_depth = "32"
@@ -170,13 +182,15 @@ def run_compositor_oidn(scene: bpy.types.Scene, raw_img: bpy.types.Image, out_ex
         if modern:
             scene.compositing_node_group = orig_ng
         else:
-            for node in (n_img, n_den, n_out):
+            for node in temporary_nodes:
                 ng.nodes.remove(node)
+            for source, target in replaced_links:
+                ng.links.new(source, target)
             scene.use_nodes = orig_nodes
         for vl, u in zip(scene.view_layers, orig_vl_use):
             vl.use = u
-        if ng_name in bpy.data.node_groups:
-            bpy.data.node_groups.remove(bpy.data.node_groups[ng_name])
+        if modern:
+            bpy.data.node_groups.remove(ng)
 
 
 def smart_project_uv1_per_object(
@@ -206,9 +220,10 @@ def smart_project_uv1_per_object(
 
         for uv in list(obj.data.uv_layers)[1:]:
             obj.data.uv_layers.remove(uv)
-        uv0 = obj.data.uv_layers[0]
         uv1 = obj.data.uv_layers.new(name="UV1")
         obj.data.uv_layers.active = uv1
+        # Adding a layer can invalidate earlier RNA references on Blender 4.2.
+        uv0 = obj.data.uv_layers[0]
 
         # High-poly organic imported meshes (>1000 polys) already have clean non-overlapping UV0 charts;
         # copying UV0 -> UV1 avoids shattering them into thousands of sub-pixel smart_project islands.
@@ -242,6 +257,9 @@ def smart_project_uv1_per_object(
     bpy.context.view_layer.objects.active = mesh_list[0]
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
+    # Files saved in 4.2 can retain unselected UV loops even on newer Blender
+    # versions. Select UVs explicitly before packing the shared lightmap.
+    bpy.ops.uv.select_all(action="SELECT")
     bpy.ops.uv.average_islands_scale(scale_uv=False, shear=False)
     bpy.ops.uv.pack_islands(
         margin_method="SCALED",
@@ -251,8 +269,9 @@ def smart_project_uv1_per_object(
     )
     bpy.ops.object.mode_set(mode="OBJECT")
 
-    # Guarantee 0% collapsed UV1 triangles (Gate 2 rejects area2 < 1e-10) on thin/wire meshes.
-    # Repair per-polygon (assigning a tiny regular convex ngon) so shared quad loops never re-collapse sibling tris.
+    # Thin bevels can collapse to lines. Expanding them around the old
+    # centroids overwrites neighboring faces, so reserve separate texels.
+    repairs = []
     for obj in mesh_list:
         me = obj.data
         uv1_layer = me.uv_layers.get("UV1")
@@ -267,20 +286,27 @@ def smart_project_uv1_per_object(
             area2 = abs((u1.x - u0.x) * (u2.y - u0.y) - (u2.x - u0.x) * (u1.y - u0.y))
             if area2 < 1e-9:
                 bad_polys.add(tri.polygon_index)
-        for pi in bad_polys:
-            poly = me.polygons[pi]
-            loops = list(poly.loop_indices)
-            n = len(loops)
-            if n < 3:
-                continue
-            cx = max(0.005, min(0.995, sum(float(uvd[li].uv.x) for li in loops) / n))
-            cy = max(0.005, min(0.995, sum(float(uvd[li].uv.y) for li in loops) / n))
-            rad = 0.002
-            for k, li in enumerate(loops):
-                ang = (2.0 * math.pi * k) / n
-                uvd[li].uv = (cx + rad * math.cos(ang), cy + rad * math.sin(ang))
-        if bad_polys:
-            print(f"[UV1-REPAIR] {obj.name}: repaired {len(bad_polys)} collapsed UV1 polygons")
+        for pi in sorted(bad_polys):
+            repairs.append((uvd, list(me.polygons[pi].loop_indices)))
+
+    if not repairs:
+        return
+    # At 1024² the default grid leaves six pixels of padding around each
+    # four-pixel patch. Increase density to cap the strip at about 1/4.
+    columns = max(64, math.ceil(2 * math.sqrt(len(repairs))))
+    rows = math.ceil(len(repairs) / columns)
+    height = 1.0 - rows / columns
+    for obj in mesh_list:
+        for loop in obj.data.uv_layers["UV1"].data:
+            loop.uv.y *= height
+    radius = min(0.002, 0.2 / columns)
+    for index, (uvd, loops) in enumerate(repairs):
+        row, col = divmod(index, columns)
+        cx, cy = (col + 0.5) / columns, height + (row + 0.5) / columns
+        for k, li in enumerate(loops):
+            angle = math.tau * k / len(loops)
+            uvd[li].uv = (cx + radius * math.cos(angle), cy + radius * math.sin(angle))
+    print(f"[UV1-REPAIR] assigned {len(repairs)} collapsed polygons to {rows} dedicated rows")
 
 
 def import_ply(filepath: Path | str) -> list[bpy.types.Object]:

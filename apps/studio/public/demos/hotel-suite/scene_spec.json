@@ -420,9 +420,7 @@
       "constraints_applied": [
         "floor_grounding",
         "wall_snap:wall_4"
-      ],
-      "asset_path": "assets/meshy/d32ce7bf0277fd2c/fef02fc415df/model.glb",
-      "asset_provider": "meshy"
+      ]
     },
     {
       "id": "tv_cabinet",
@@ -604,9 +602,7 @@
         "floor_grounding",
         "facing:towards_front_left",
         "door_clear:wall_3_0.85m"
-      ],
-      "asset_path": "assets/meshy/5a948ffe5f0f6384/dd1d67cc29a4/model.glb",
-      "asset_provider": "meshy"
+      ]
     },
     {
       "id": "coffee_table",
@@ -743,9 +739,7 @@
         "floor_grounding",
         "facing:towards_left",
         "aabb_separated"
-      ],
-      "asset_path": "assets/meshy/b778b217e30fab6b/00c236933259/model.glb",
-      "asset_provider": "meshy"
+      ]
     },
     {
       "id": "nightstand_left",
@@ -1750,5 +1744,5 @@
       ]
     }
   },
-  "quality_applied": "hero"
+  "quality_applied": "fast"
 }

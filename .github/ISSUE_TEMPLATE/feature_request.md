@@ -1,12 +1,15 @@
 ---
 name: Feature request
-about: Suggest a new 3D asset provider, furniture builder, or Web Studio tool
+about: Describe an improvement to building, editing or exporting a room
 title: "[Feature] "
 labels: enhancement
 ---
 
-## Motivation
-What workflow problem does this solve?
+## What are you trying to do?
+Give the sample ID, current steps and the obstacle. Use public examples only.
 
-## Proposed Design
-Describe the CLI flag, schema extension, provider adapter, or Studio UI interaction.
+## What would success look like?
+Describe one testable outcome. Mention changes to v1 compatibility or provider requirements.
+
+Omit personal images, credentials and full logs. For vulnerabilities follow
+[private reporting](https://github.com/ZeshenTian/image2room/blob/main/SECURITY.md).

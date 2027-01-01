@@ -1,13 +1,23 @@
-# Security Policy
+# Report security issues privately
 
-## Reporting a Vulnerability
+For exposed credentials, unsafe file access, unexpected provider calls or other vulnerabilities,
+use [GitHub private vulnerability reporting](https://github.com/ZeshenTian/image2room/security/advisories/new)
+while signed in. Check [the repository security page](https://github.com/ZeshenTian/image2room/security)
+for availability. If the private form is unavailable, request a private channel from the maintainer
+without describing the issue publicly. Keep sensitive details out of Issues and pull requests.
 
-Please do not open public GitHub issues for security vulnerabilities (such as path traversal in the Local Studio server, command injection in Blender subprocess invocation, or credential handling flaws).
+Include the affected revision, platform, impact and a minimal reproduction using synthetic data.
+Remove credentials, local paths, personal images, room exports, request bodies and full logs.
+Revoke exposed keys with their issuer before sharing a report.
 
-Instead, report security issues privately via GitHub Security Advisories on `ZeshenTian/image2room`.
+## Local use
 
-## Security Practices in image2room
+- Keep Studio on loopback. It is a development server with no user authentication.
+  Use a dedicated workspace with trusted files. Stop the process when you finish.
+- Run [First Room](README.md#rebuild-first-room) without provider variables. Live recognition can
+  send photos, text or image crops to third parties. Set credentials only for the intended process.
+  The CLI does not read a dotenv file automatically.
+- Review generated files and logs before sharing. Even geometry and materials can disclose a room.
+  Automated scanning is a backstop and cannot establish that a file is safe to publish.
 
-- Local Studio (`image2room studio`) binds to `127.0.0.1` by default and validates all room IDs against strict alphanumeric slugs to prevent path traversal.
-- API keys (`GEMINI_API_KEY`, `OPENAI_API_KEY`, `MESHY_API_KEY`, `TRIPO_API_KEY`) are read exclusively from environment variables and are never written to `scene_spec.json`, logs, or exported `.glb` bundles.
-- `scripts/audit_oss_hygiene.py` runs on every CI build to block accidental key leaks or private paths.
+For ordinary reproducible defects use the [bug template](.github/ISSUE_TEMPLATE/bug_report.md).

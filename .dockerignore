@@ -1,0 +1,18 @@
+# Only send the source directories and manifests used by Dockerfile.
+*
+!pyproject.toml
+!package.json
+!engine/
+!packages/
+!apps/
+!scripts/
+**/node_modules
+**/__pycache__
+**/.venv*
+**/.env*
+**/.npmrc
+**/.DS_Store
+**/dist
+**/artifacts
+**/.handoff
+**/*.log

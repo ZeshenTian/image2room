@@ -6,13 +6,25 @@ import urllib.error
 import urllib.request
 
 
+def require_api_key(provider=None):
+    """Fail before image encoding or any request. No dotenv file is loaded."""
+    provider = provider or os.getenv("IMAGE2ROOM_VLM", "gemini")
+    if provider not in {"gemini", "openai", "openrouter"}:
+        raise ValueError("Set IMAGE2ROOM_VLM to gemini, openai or openrouter")
+    variable = provider.upper() + "_API_KEY"
+    key = os.getenv(variable, "").strip()
+    if not key:
+        raise ValueError(f"Set {variable} in the environment for online vision (charges may apply). "
+                         "For the keyless example, use its matching photo and --reuse-proposals "
+                         "examples/first-room/proposals.json --quality fast.")
+    return key
+
+
 def complete(prompt, images, provider=None, schema=None):
     provider = provider or os.getenv("IMAGE2ROOM_VLM", "gemini")
     defaults = {"gemini": "gemini-3.1-pro-preview", "openai": "gpt-4.1-mini",
                 "openrouter": "openai/gpt-4.1-mini"}
-    if provider not in defaults:
-        raise ValueError("Unknown vision provider")
-    key = os.environ[provider.upper() + "_API_KEY"]
+    key = require_api_key(provider)
     model = os.getenv("VLM_LAYOUT_MODEL", defaults[provider])
     headers = {"Content-Type": "application/json"}
     parts = []

@@ -6,7 +6,6 @@ import argparse
 import ast
 import os
 import re
-import sys
 from pathlib import Path
 
 SKIP_DIRS = {
@@ -22,26 +21,8 @@ SKIP_DIRS = {
     "artifacts",
 }
 
-TEXT_EXTS = {
-    ".py",
-    ".ts",
-    ".tsx",
-    ".js",
-    ".mjs",
-    ".cjs",
-    ".json",
-    ".md",
-    ".yml",
-    ".yaml",
-    ".sh",
-    ".toml",
-    ".txt",
-    ".html",
-    ".css",
-    ".env",
-    ".example",
-    "",
-}
+PRIVATE_DIRS = {".handoff", "artifacts", ".aws", ".ssh", ".codex", ".agents", "node_modules", ".venv", ".venv-metric", "dist"}
+BLENDER_MODULES = {"bpy", "bmesh"}
 
 # Construct forbidden tokens dynamically so this audit script itself stays 100% clean.
 BANNED_PATTERNS = [
@@ -54,6 +35,13 @@ BANNED_PATTERNS = [
     ("secret_openai_key", re.compile(r"\b" + "sk" + r"-[0-9A-Za-z_-]{20,}")),
     ("secret_meshy_key", re.compile(r"\b" + "msy" + r"_[0-9A-Za-z_-]{16,}")),
     ("secret_tripo_key", re.compile(r"\b" + "tsk" + r"_[0-9A-Za-z_-]{16,}")),
+    ("secret_github_token", re.compile(r"\b(?:gh[pousr]_|github[_]pat_)[a-zA-Z0-9_]{20,}")),
+    ("private_key", re.compile(r"-----BEGIN (?:[A-Z0-9]+ )?PRIVATE" + r" KEY-----")),
+    ("private_path", re.compile(r"(?:/ho" + r"me/[^/\s]+/|[A-Za-z]:\\+Us" + r"ers\\+)", re.I)),
+    ("signed_url", re.compile(r"[?&](?:X-Amz-Signature|access_token|api_key)=[a-zA-Z0-9_.-]{10,}", re.I)),
+    ("credential_assignment", re.compile(
+        r"""(?im)^[ \t]*(?:export[ \t]+)?[A-Z0-9_]*(?:API_KEY|ACCESS_TOKEN|SECRET_KEY)[ \t]*=[ \t]*["']?[a-z0-9_./+-]{16,}"""
+    )),
 ]
 
 MAX_DEMO_GLB_BYTES = 4 * 1024 * 1024
@@ -63,77 +51,86 @@ def audit(root: Path, *, public_tree: bool = False) -> list[str]:
     errors: list[str] = []
     root = root.resolve()
 
-    if public_tree:
-        for forbidden_dir in (".handoff", "artifacts", "docs/research"):
-            if (root / forbidden_dir).exists():
-                errors.append(f"Forbidden private directory present in public tree: {forbidden_dir}")
-
-    # 1. Check MIT/GPL-3.0 process isolation: no `import bpy` outside engine/blender_worker/
-    for py_path in root.rglob("*.py"):
-        rel = py_path.relative_to(root)
-        if any(part in SKIP_DIRS for part in rel.parts):
-            continue
-        if not public_tree and rel.parts[:2] == ("docs", "research"):
-            continue
-        if rel.parts[:2] == ("engine", "blender_worker"):
-            continue
-        try:
-            tree = ast.parse(py_path.read_text(encoding="utf-8", errors="ignore"))
-        except SyntaxError as exc:
-            errors.append(f"Python syntax error in {rel}: {exc}")
-            continue
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Import):
-                for alias in node.names:
-                    if alias.name == "bpy" or alias.name.startswith("bpy."):
-                        errors.append(f"GPL isolation violation (`import bpy`) outside blender_worker: {rel}")
-            elif isinstance(node, ast.ImportFrom):
-                if node.module and (node.module == "bpy" or node.module.startswith("bpy.")):
-                    errors.append(f"GPL isolation violation (`from bpy`) outside blender_worker: {rel}")
-
-    # 2. Scan tracked/repo text files for banned strings, private paths, or leaked keys
-    for dirpath, dirnames, filenames in os.walk(root):
-        dp = Path(dirpath)
-        rel_dir = dp.relative_to(root)
-        dirnames[:] = [
-            d
-            for d in dirnames
-            if d not in SKIP_DIRS and (public_tree or (rel_dir.parts + (d,))[:2] != ("docs", "research"))
-        ]
-        for fname in filenames:
-            if fname == ".git":
+    # Inspect file names before skipping development directories or reading links.
+    for dirpath, dirnames, filenames in os.walk(root, onerror=lambda _: errors.append("Unreadable directory")):
+        directory = Path(dirpath)
+        for name in list(dirnames):
+            path = directory / name
+            rel = path.relative_to(root)
+            if path.is_symlink():
+                if public_tree:
+                    errors.append(f"Forbidden symlink: {rel}")
+            elif (name in PRIVATE_DIRS or rel.as_posix() == "docs/research"
+                  or name in {"__pycache__", ".pytest_cache"} or name.endswith(".egg-info")
+                  or (name == ".git" and directory != root)):
+                if public_tree:
+                    errors.append(f"Forbidden private directory present in public tree: {rel}")
+            elif name not in SKIP_DIRS:
                 continue
-            fpath = dp / fname
-            rel = fpath.relative_to(root)
-            if fpath.suffix.lower() not in TEXT_EXTS and fname != "Dockerfile":
+            dirnames.remove(name)
+        for name in filenames:
+            path = directory / name
+            rel = path.relative_to(root)
+            if path.is_symlink():
+                if public_tree:
+                    errors.append(f"Forbidden symlink: {rel}")
+                continue
+            if name == ".git":
+                continue
+            if name != ".env.example" and (name == ".env" or name.startswith(".env.")
+                                            or name in {".npmrc", ".netrc", "credentials"}
+                                            or path.suffix in {".pem", ".p12", ".key"}):
+                if public_tree:
+                    errors.append(f"Forbidden local configuration: {rel}")
                 continue
             try:
-                if fpath.stat().st_size > 2 * 1024 * 1024:
-                    continue
-                content = fpath.read_text(encoding="utf-8", errors="ignore")
+                raw = path.read_bytes()
             except OSError:
+                errors.append(f"Unreadable file: {rel}")
                 continue
-            for label, pat in BANNED_PATTERNS:
-                m = pat.search(content)
-                if m:
-                    errors.append(f"Banned pattern ({label}) in {rel}: matched '{m.group(0)[:24]}'")
+            # Include embedded GLB metadata and minified bundles. Never echo a match.
+            if b"\x00" in raw:
+                raw = b"\n".join(re.findall(rb"[ -~\t]{7,}", raw))
+            content = raw.decode("utf-8", errors="replace")
+            for label, pattern in BANNED_PATTERNS:
+                if pattern.search(content):
+                    errors.append(f"Banned pattern ({label}) in {rel}")
 
-    # 3. Verify all public demo rooms carry CC0 1.0 provenance and <= 4 MB GLB
+            if path.suffix != ".py" or rel.parts[:2] == ("engine", "blender_worker"):
+                continue
+            try:
+                tree = ast.parse(raw)
+            except (SyntaxError, ValueError):
+                errors.append(f"Python syntax error in {rel}")
+                continue
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    modules = [alias.name for alias in node.names]
+                elif isinstance(node, ast.ImportFrom) and node.module:
+                    modules = [node.module]
+                else:
+                    continue
+                for module in modules:
+                    top = module.partition(".")[0]
+                    if top in BLENDER_MODULES:
+                        errors.append(f"GPL isolation violation ({top}) outside blender_worker: {rel}")
+
+    # Source notices are required metadata, not proof of redistribution rights.
     demos_dir = root / "apps" / "studio" / "public" / "demos"
-    if demos_dir.is_dir():
-        demo_subs = [d for d in sorted(demos_dir.iterdir()) if d.is_dir()]
+    if demos_dir.is_dir() and not any(p.is_symlink() for p in (demos_dir, *demos_dir.parents)):
+        demo_subs = [d for d in sorted(demos_dir.iterdir()) if not d.is_symlink() and d.is_dir()]
         if not demo_subs:
             errors.append("No demo rooms found under apps/studio/public/demos/")
         for sub in demo_subs:
             lic = sub / "LICENSE_SOURCE.txt"
-            if not lic.is_file():
+            if lic.is_symlink() or not lic.is_file():
                 errors.append(f"Missing LICENSE_SOURCE.txt in {sub.relative_to(root)}")
             else:
                 txt = lic.read_text(encoding="utf-8", errors="ignore")
                 if "CC0 1.0" not in txt:
                     errors.append(f"LICENSE_SOURCE.txt does not declare CC0 1.0: {lic.relative_to(root)}")
             glb = sub / "room.glb"
-            if not glb.is_file():
+            if glb.is_symlink() or not glb.is_file():
                 errors.append(f"Missing room.glb in {sub.relative_to(root)}")
             elif glb.stat().st_size > MAX_DEMO_GLB_BYTES:
                 mb = glb.stat().st_size / (1024 * 1024)
@@ -162,7 +159,7 @@ def main() -> int:
         for e in errs:
             print(f"  - {e}")
         return 1
-    print(f"OSS_HYGIENE_CLEAN (root={args.root.resolve()}, public_tree={args.public_tree})")
+    print(f"OSS_HYGIENE_CLEAN (public_tree={args.public_tree}, rights review separate)")
     return 0
 
 

@@ -1,10 +1,10 @@
 {
   "ok": true,
   "format": "WEBP",
-  "elapsed_sec": 2.303,
+  "elapsed_sec": 0.369,
   "exported_meshes": 18,
   "out_glb": "raw.glb",
-  "bytes": 4202152,
+  "bytes": 1815376,
   "camera_main": {
     "pos": [
       -0.52,

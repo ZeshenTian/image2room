@@ -1,0 +1,102 @@
+{
+  "apps/studio/public/demos/cozy-bedroom/before.jpg": {
+    "source": "cozy-bedroom photograph",
+    "status": "documented",
+    "sha256": "eda11a90e6c36342752ceeadede9e39ee81090408d9e0bc54f6d808f5928a363"
+  },
+  "apps/studio/public/demos/cozy-bedroom/camera.json": {
+    "source": "cozy-bedroom procedural Blender 5.3.0 build (docs/ASSETS.md)",
+    "status": "documented",
+    "sha256": "e6f012eb76915beb0e4b8c157a0b834495d94e7258c2b88bde12da24dfd93cd1"
+  },
+  "apps/studio/public/demos/cozy-bedroom/lightmap_day.webp": {
+    "source": "cozy-bedroom procedural Blender 5.3.0 build (docs/ASSETS.md)",
+    "status": "documented",
+    "sha256": "ea92aab629b428decd422b31dcda45afa3bde65fb37629ef5688125fe0a76105"
+  },
+  "apps/studio/public/demos/cozy-bedroom/lightmap_evening.webp": {
+    "source": "cozy-bedroom procedural Blender 5.3.0 build (docs/ASSETS.md)",
+    "status": "documented",
+    "sha256": "5fd1dfcfd2446d165e9568cae43e09a5d08921bd140f31bf6eac2c2679780ad0"
+  },
+  "apps/studio/public/demos/cozy-bedroom/room.glb": {
+    "source": "cozy-bedroom procedural Blender 5.3.0 build (docs/ASSETS.md)",
+    "status": "documented",
+    "sha256": "f0df6092719636daa54f1f28e1014bd5e6354aa433ada20e3483bd94a1842718"
+  },
+  "apps/studio/public/demos/cozy-bedroom/scene_spec.json": {
+    "source": "Project scene metadata",
+    "status": "documented",
+    "sha256": "66afc14c552dfb8207bf414b11b66bf6a8e97e5bf6e81e6935d44bf1670ee137"
+  },
+  "apps/studio/public/demos/hotel-suite/before.jpg": {
+    "source": "hotel-suite photograph",
+    "status": "documented",
+    "sha256": "7a7072a5e28bce46b6188b06eb7635c2024608803518952b27de379705505b2f"
+  },
+  "apps/studio/public/demos/hotel-suite/camera.json": {
+    "source": "hotel-suite procedural Blender 5.3.0 build (docs/ASSETS.md)",
+    "status": "documented",
+    "sha256": "b95e56bf848bdd9cd8ad93ec76b95ec3f929d9016f250354a0fc5ec1b99ae078"
+  },
+  "apps/studio/public/demos/hotel-suite/lightmap_day.webp": {
+    "source": "hotel-suite procedural Blender 5.3.0 build (docs/ASSETS.md)",
+    "status": "documented",
+    "sha256": "86d2f6a30c77b1f9f9ab6cd0c2f12947ba6a6f53a1b4c01dc6d5cbedfff4580f"
+  },
+  "apps/studio/public/demos/hotel-suite/lightmap_evening.webp": {
+    "source": "hotel-suite procedural Blender 5.3.0 build (docs/ASSETS.md)",
+    "status": "documented",
+    "sha256": "8eaf848371a6efb317c7e55b5a1117ee8e05b4bc1ef2d79f0682c2bc863d2163"
+  },
+  "apps/studio/public/demos/hotel-suite/room.glb": {
+    "source": "hotel-suite procedural Blender 5.3.0 build (docs/ASSETS.md)",
+    "status": "documented",
+    "sha256": "5fb47437a00761f638efbb6a39360aee44cd7825beef56d0598ee10f71e268e3"
+  },
+  "apps/studio/public/demos/hotel-suite/scene_spec.json": {
+    "source": "Project scene metadata",
+    "status": "documented",
+    "sha256": "58860da91f933ab9e7f9cf09f046c83aed429929e20cab732d687f8f10707239"
+  },
+  "apps/studio/public/demos/modern-living/before.jpg": {
+    "source": "modern-living photograph",
+    "status": "documented",
+    "sha256": "d57c65b8888d6fc9e4ee1657a93413bea75818d97bd14fb0dff84206b5e05f78"
+  },
+  "apps/studio/public/demos/modern-living/camera.json": {
+    "source": "modern-living procedural Blender 5.3.0 build (docs/ASSETS.md)",
+    "status": "documented",
+    "sha256": "84f500af4c7c1d191b21b38479234427b179fb8b28b297c5fddfc60b288e4eee"
+  },
+  "apps/studio/public/demos/modern-living/lightmap_day.webp": {
+    "source": "modern-living procedural Blender 5.3.0 build (docs/ASSETS.md)",
+    "status": "documented",
+    "sha256": "da0d61be1f74ee11d6e40754b35b301ccba25858566c247b1189f5804e2327c7"
+  },
+  "apps/studio/public/demos/modern-living/lightmap_evening.webp": {
+    "source": "modern-living procedural Blender 5.3.0 build (docs/ASSETS.md)",
+    "status": "documented",
+    "sha256": "49b9ab1e542cbfd96542dda5027fa725274216fc0f96e3a6c418f4631e095f4e"
+  },
+  "apps/studio/public/demos/modern-living/room.glb": {
+    "source": "modern-living procedural Blender 5.3.0 build (docs/ASSETS.md)",
+    "status": "documented",
+    "sha256": "90b9839c3d563407102a4ac63af463371288a23845bd72bef6f78b8014aacf2f"
+  },
+  "apps/studio/public/demos/modern-living/scene_spec.json": {
+    "source": "Project scene metadata",
+    "status": "documented",
+    "sha256": "b751dc2d24c08530d10e78c590bfcbdbc32804615066e6162700e7a47489a376"
+  },
+  "apps/studio/public/demos/rooms.json": {
+    "source": "Project scene metadata",
+    "status": "documented",
+    "sha256": "65f17558b8c6677bb41335f588c4ae5a605c2cb6f8d0f3db40da2e4298b58501"
+  },
+  "examples/first-room/proposals.json": {
+    "source": "First Room annotations",
+    "status": "documented",
+    "sha256": "311d7c9792362e8771bb55f9fb0b7594c3b1fdc4a2ff4a027f87f7931dcdb0e7"
+  }
+}

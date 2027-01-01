@@ -23,9 +23,9 @@ def test_licenses():
         for path in root.rglob("*.py"):
             for node in ast.walk(ast.parse(path.read_text())):
                 if isinstance(node, ast.Import):
-                    assert all(alias.name.split(".")[0] != "bpy" for alias in node.names)
+                    assert all(alias.name.split(".")[0] not in {"bpy", "bmesh"} for alias in node.names)
                 if isinstance(node, ast.ImportFrom):
-                    assert node.module != "bpy"
+                    assert (node.module or "").split(".")[0] not in {"bpy", "bmesh"}
 
 
 @pytest.fixture

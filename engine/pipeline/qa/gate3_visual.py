@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """
 Step 7 Gate 3: Visual Regression Gate (TorchMetrics SSIM + AlexNet LPIPS + OpenCV Canny Edge Overlay).
-Strictly Apache-2.0 / BSD-3-Clause: uses torchmetrics, scikit-image, opencv-python-headless.
-NEVER imports banned pyiqa or lpips packages.
+Optional metric dependencies and pretrained AlexNet weights are installed separately.
 """
 
 from __future__ import annotations
@@ -104,7 +103,7 @@ def main() -> None:
         "torchmetrics_ssim": round(tm_ssim, 4),
         "skimage_ssim": round(sk_ssim, 4),
         "torchmetrics_lpips_alex": round(tm_lpips, 4),
-        "note": "Diagnostic metric only (no single Canny IoU cutoff; pair with Gate 1 BVH & Gate 4 Dual-View VLM).",
+        "note": "Diagnostic only. Inspect the overlay alongside Gate 1 and a separate three-view Gate 4 review.",
     }
     if args.out_json:
         Path(args.out_json).parent.mkdir(parents=True, exist_ok=True)

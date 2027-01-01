@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "image2room"
-version = "1.0.0"
+version = "1.1.0rc1"
 description = "Build an editable baked 3D room from indoor photos"
 requires-python = ">=3.11"
 dependencies = ["requests", "pillow", "numpy", "opencv-python-headless", "pydantic>=2,<3", "jsonschema>=4"]

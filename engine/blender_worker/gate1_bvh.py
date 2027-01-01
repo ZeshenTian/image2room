@@ -535,7 +535,7 @@ def main() -> None:
 
     gate_pass = (len(pens) == 0) and (len(flts) == 0) and bool(walk.get("ok"))
     report = {
-        "input": str(in_path),
+        "input": in_path.name,
         "gate_pass": gate_pass,
         "elapsed_s": dt,
         "mesh_count": len(entries),

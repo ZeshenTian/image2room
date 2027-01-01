@@ -5,7 +5,7 @@
  *   1) glTF-Validator schema errors === 0
  *   2) collapsed_uv0 === 0 (0%) AND collapsed_uv1 === 0 (0%)
  *   3) prims_with_uv1 === primCount
- *   4) glb_bytes <= 4.0 MB
+ *   4) GLB plus the provided day lightmap <= 4.0 MiB
  *   5) Decoded GPU texture VRAM sum(w * h * bpp) + external lightmap <= 64.0 MB
  *      (and emits vram_tex_count_warn: true if embedded texture count > 12)
  *
@@ -68,7 +68,10 @@ function countCollapsedUvs(uvAttr, idxAttr, triCount) {
 const resolvedGlb = path.resolve(glbPath);
 const buf = fs.readFileSync(resolvedGlb);
 const glbBytes = buf.length;
-const lmBytes = lmPath && fs.existsSync(lmPath) ? fs.statSync(lmPath).size : 0;
+if (lmPath && (!fs.existsSync(lmPath) || !fs.statSync(lmPath).isFile() || !fs.statSync(lmPath).size)) {
+  throw new Error('Provided lightmap is missing or empty: ' + path.basename(lmPath));
+}
+const lmBytes = lmPath ? fs.statSync(lmPath).size : 0;
 const totalBundleBytes = glbBytes + lmBytes;
 
 const valReport = await validator.validateBytes(new Uint8Array(buf));
@@ -172,7 +175,7 @@ const gatePass = (
   colUv0 === 0 &&
   colUv1 === 0 &&
   primsWithUv1 === primCount &&
-  glbBytes <= maxGlbMb * 1024 * 1024 &&
+  totalBundleBytes <= maxGlbMb * 1024 * 1024 &&
   decodedVramBytes <= maxVramMb * 1024 * 1024
 );
 

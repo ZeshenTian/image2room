@@ -17,16 +17,18 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Run OSS hygiene & license isolation audit
+        run: |
+          python scripts/audit_oss_hygiene.py --root . --public-tree
+          python scripts/audit_assets.py --require-clear
+
       - name: Install Python dependencies
         run: |
-          python -m pip install --upgrade pip
+          python -m pip install --upgrade pip setuptools
           pip install -e ".[studio,dev]"
 
-      - name: Run Python unit & contract tests
-        run: pytest -q
-
-      - name: Run OSS hygiene & license isolation audit
-        run: python scripts/audit_oss_hygiene.py --root . --public-tree
+      - name: Run Python, keyless layout, legacy v1 and audit contracts
+        run: python -m pytest -q
 
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
@@ -35,5 +37,6 @@ jobs:
 
       - name: Build Web Studio
         run: |
-          npm --prefix apps/studio install --no-audit --no-fund
+          npm --prefix engine/node_tools ci --no-audit --no-fund
+          npm --prefix apps/studio ci --no-audit --no-fund
           npm --prefix apps/studio run build

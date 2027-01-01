@@ -276,6 +276,10 @@ def main() -> None:
         b53.smart_project_uv1_per_object(meshes, angle_limit_rad=1.1519, island_margin=0.008, pack_margin=0.003)
     t_uv = time.monotonic() - t_uv0
     uv_audit = audit_uv_layers(meshes)
+    # One lightmap covers all meshes. An area above one full atlas proves
+    # the UVs cannot fit without overlap (allow for rounding tiny repairs).
+    if not 0 < uv_audit["UV1"]["atlas_area_ratio"] <= 1.001:
+        raise RuntimeError(f"Invalid shared UV1 lightmap area: {uv_audit['UV1']}")
 
     bake_img = bpy.data.images.new(
         f"Lightmap_{args.tag}_{args.res}_{args.samples}",

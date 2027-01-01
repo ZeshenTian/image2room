@@ -170,6 +170,8 @@ export class RoomEditor {
 
   setGizmoMode(mode: 'translate' | 'rotate' | 'scale'): void {
     this.transform.setMode(mode);
+    // The v1 rotation contract stores yaw only.
+    this.transform.showX = this.transform.showZ = mode !== 'rotate';
     this.onChange();
   }
 
@@ -270,8 +272,9 @@ export class RoomEditor {
       backward.push({ op: 'move', id: item.id, value: this.dragStart.pos });
     }
 
-    const newYaw = Number(THREE.MathUtils.radToDeg(obj.rotation.y).toFixed(2));
-    if (Math.abs(newYaw - this.dragStart.yaw) > 0.5) {
+    const yaw = new THREE.Euler().setFromQuaternion(obj.quaternion, 'YXZ').y;
+    const newYaw = Number(THREE.MathUtils.radToDeg(yaw).toFixed(2));
+    if (Math.abs(THREE.MathUtils.euclideanModulo(newYaw - this.dragStart.yaw + 180, 360) - 180) > 0.5) {
       item.yaw_deg = newYaw;
       forward.push({ op: 'rotate', id: item.id, value: newYaw });
       backward.push({ op: 'rotate', id: item.id, value: this.dragStart.yaw });
@@ -445,9 +448,23 @@ export class RoomEditor {
 
   async exportGlb(): Promise<void> {
     const exporter = new GLTFExporter();
+    const snapshot = this.viewer.roomGroup.clone();
+    snapshot.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return;
+      const tangent = obj.geometry.getAttribute('tangent');
+      if (!tangent) return;
+      // Some legacy meshes contain zero tangents at degenerate UVs. Let the
+      // reader derive the optional tangent basis for just these primitives.
+      for (let i = 0; i < tangent.count; i++) {
+        if (Math.hypot(tangent.getX(i), tangent.getY(i), tangent.getZ(i)) > 0) continue;
+        obj.geometry = obj.geometry.clone();
+        obj.geometry.deleteAttribute('tangent');
+        break;
+      }
+    });
     const binary = await new Promise<ArrayBuffer>((resolve, reject) => {
       exporter.parse(
-        this.viewer.roomGroup,
+        snapshot,
         (res) => {
           if (res instanceof ArrayBuffer) resolve(res);
           else reject(new Error('Expected binary GLB output'));
@@ -545,7 +562,7 @@ export class RoomEditor {
       if (obj) obj.position.copy(blenderToThreePos(op.value));
     } else if (op.op === 'rotate') {
       if (it) it.yaw_deg = op.value;
-      if (obj) obj.rotation.y = THREE.MathUtils.degToRad(op.value);
+      if (obj) obj.rotation.set(0, THREE.MathUtils.degToRad(op.value), 0);
     } else if (op.op === 'resize') {
       if (it && obj) {
         const old = it.dims_local_m;
@@ -559,7 +576,7 @@ export class RoomEditor {
     } else if (op.op === 'remove') {
       spec.furniture = spec.furniture.filter((f) => f.id !== op.id);
       if (obj) {
-        this.viewer.roomGroup.remove(obj);
+        obj.removeFromParent();
         map.delete(op.id);
       }
       if (this.selectedId === op.id) this.select(null);

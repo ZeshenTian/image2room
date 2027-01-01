@@ -7,11 +7,7 @@
       "views": 1,
       "baseUrl": "./demos/modern-living",
       "metrics": {
-        "glbMb": 1.95,
-        "totalBundleMb": 2.14,
-        "vramMb": 43,
-        "gate4Score": 7.58,
-        "avgFps": 60
+        "glbMb": 0.927
       },
       "nlPresets": [
         {
@@ -76,11 +72,7 @@
       "views": 1,
       "baseUrl": "./demos/cozy-bedroom",
       "metrics": {
-        "glbMb": 0.81,
-        "totalBundleMb": 0.89,
-        "vramMb": 38,
-        "gate4Score": 7.5,
-        "avgFps": 60
+        "glbMb": 0.443
       },
       "nlPresets": [
         {
@@ -140,11 +132,7 @@
       "views": 4,
       "baseUrl": "./demos/hotel-suite",
       "metrics": {
-        "glbMb": 1.21,
-        "totalBundleMb": 1.37,
-        "vramMb": 38.99,
-        "gate4Score": 7.83,
-        "avgFps": 60.01
+        "glbMb": 0.733
       },
       "nlPresets": [
         {

@@ -19,9 +19,10 @@ COPY apps ./apps
 COPY scripts ./scripts
 
 RUN python3 -m venv .venv \
+    && .venv/bin/pip install --no-cache-dir --upgrade pip setuptools \
     && .venv/bin/pip install --no-cache-dir -e ".[studio]" \
-    && npm --prefix engine/node_tools ci --omit=dev 2>/dev/null || npm --prefix engine/node_tools install --no-audit --no-fund \
-    && npm --prefix apps/studio install --no-audit --no-fund \
+    && npm --prefix engine/node_tools ci --omit=dev --no-audit --no-fund \
+    && npm --prefix apps/studio ci --no-audit --no-fund \
     && npm --prefix apps/studio run build
 
 EXPOSE 8787

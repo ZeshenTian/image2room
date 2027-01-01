@@ -14,9 +14,9 @@ export class StudioClient {
       return { mode: 'static' };
     }
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 1100);
+    const timer = window.setTimeout(() => controller.abort(), 5000);
     try {
-      const resp = await fetch('/api/health', {
+      const resp = await fetch('/api/health?probe=1', {
         signal: controller.signal,
         headers: { Accept: 'application/json' },
       });
@@ -37,15 +37,11 @@ export class StudioClient {
 
   async loadRooms(mode: 'static' | 'local-studio'): Promise<RoomEntry[]> {
     if (mode === 'local-studio') {
-      try {
-        const resp = await fetch('/api/rooms');
-        if (resp.ok) {
-          const data = (await resp.json()) as { rooms?: RoomEntry[] };
-          if (data.rooms && data.rooms.length > 0) return data.rooms;
-        }
-      } catch {
-        // Fallback to static manifest
-      }
+      const resp = await fetch('/api/rooms');
+      if (!resp.ok) throw new Error('Unable to list local rooms');
+      const data = (await resp.json()) as { rooms: RoomEntry[] };
+      if (!Array.isArray(data.rooms)) throw new Error('Invalid local room list');
+      return data.rooms;
     }
     const resp = await fetch('./demos/rooms.json');
     if (!resp.ok) throw new Error('Unable to load demo rooms manifest');

@@ -163,7 +163,7 @@ async function runViewportQA(browser, baseUrl, vp) {
   await page.goto(`${baseUrl}/viewer.html?${q.toString()}`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(
     () => window.__IRB_VIEWER__ && (window.__IRB_VIEWER__.getState().ready || window.__IRB_VIEWER__.getState().error),
-    { timeout: 30000 },
+    undefined, { timeout: 30000 },
   );
 
   const initState = await page.evaluate(() => window.__IRB_VIEWER__.getState());
@@ -173,7 +173,7 @@ async function runViewportQA(browser, baseUrl, vp) {
   }
   if (initState.gpuInfo.isSoftware || !/metal|apple/i.test(initState.gpuInfo.renderer)) {
     await context.close();
-    throw new Error(`GPU gate FAILED (software renderer detected): ${JSON.stringify(initState.gpuInfo)}`);
+    throw new Error(`GPU gate requires a hardware Metal renderer: ${JSON.stringify(initState.gpuInfo)}`);
   }
 
   const perf = await page.evaluate(() => window.__IRB_VIEWER__.measureFrames(120));
@@ -214,7 +214,8 @@ async function runViewportQA(browser, baseUrl, vp) {
     perf.webglErrorCount === 0 &&
     initState.gpuInfo?.isSoftware === false &&
     perf.avgFps >= 55 &&
-    perf.calls <= 150 &&
+    perf.calls > 0 && perf.calls <= 150 &&
+    movedM > 0.05 &&
     sightlineOk &&
     insideOk
   );
@@ -272,7 +273,7 @@ const report = {
   gate_pass: gatePass,
   glb: resolvedGlb,
   lightmap: resolvedLm,
-  testingBoundary: 'Desktop Apple M4 headless Metal simulation ONLY; real-device iPhone Safari / Android WeChat WebView UNTESTED.',
+  testingBoundary: 'Desktop headless Metal Chromium. Mobile viewport simulated. No physical phone tested.',
   cases,
 };
 

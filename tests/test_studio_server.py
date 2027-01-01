@@ -98,3 +98,47 @@ def test_path_traversal_blocked(tmp_path):
     client = TestClient(app)
     assert client.get("/local-rooms/..%2Fetc/passwd").status_code in (400, 404)
     assert client.get("/api/rooms/bad..id/nl-edit").status_code in (400, 404, 405)
+
+
+def test_mode_probe_does_not_wait_for_blender(tmp_path):
+    client = TestClient(create_app(workspace_dir=tmp_path, static_dist_dir=tmp_path / "no-dist"))
+    with patch("engine.pipeline.studio_server._detect_blender_info") as detect:
+        assert client.get("/api/health?probe=1").json() == {"ok": True, "mode": "local-studio"}
+        detect.assert_not_called()
+
+
+def test_viewer_only_serves_room_files(tmp_path):
+    room = tmp_path / "first-room"
+    room.mkdir()
+    (room / "camera.json").write_text("{}")
+    (room / "proposals.json").write_text("{}")
+    (room / "room.glb").write_bytes(b"glTF")
+    (room / "before.jpg").symlink_to("proposals.json")
+    (tmp_path / "alias").symlink_to(room, target_is_directory=True)
+    client = TestClient(create_app(workspace_dir=tmp_path, static_dist_dir=tmp_path / "no-dist"))
+    for path in ["first-room/proposals.json", "first-room/before.jpg", "alias/camera.json"]:
+        assert client.get("/local-rooms/" + path).status_code == 404
+    resp = client.get("/local-rooms/first-room/camera.json", headers={"Origin": "https://example.org"})
+    assert resp.json() == {}
+    assert "access-control-allow-origin" not in resp.headers
+    (room / "scene_spec.json").symlink_to("proposals.json")
+    for name in ["alias", "first-room"]:
+        assert client.post(f"/api/rooms/{name}/apply-ops", json={"ops": []}).status_code == 404
+    assert not [r for r in client.get("/api/rooms").json()["rooms"] if r["source"] == "local"]
+
+
+def test_photo_validation_before_creating_workspace_files(tmp_path):
+    client = TestClient(create_app(workspace_dir=tmp_path))
+    photo = Path("apps/studio/public/demos/cozy-bedroom/before.jpg").read_bytes()
+    good = ("files", ("room.jpg", photo, "image/jpeg"))
+    assert client.post("/api/build", files=[good], headers={"Origin": "https://example.org"}).status_code == 403
+    for invalid in [("bad.jpg", b"broken", "image/jpeg"), ("room.png", photo, "image/png"),
+                    ("room.jpg", photo, "text/plain")]:
+        assert client.post("/api/build", files=[("files", invalid)]).status_code == 400
+    assert client.post("/api/build", files=[good, good]).status_code == 400
+    assert not list(tmp_path.iterdir())
+    with patch("engine.pipeline.studio_server.threading"):
+        response = client.post("/api/build", files=[good], headers={"Origin": "http://testserver"})
+    assert response.status_code == 200
+    room = tmp_path / response.json()["room_id"]
+    assert (room / "source/view_00.jpg").read_bytes() == photo

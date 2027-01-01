@@ -43,6 +43,7 @@ export interface RoomEntry {
   views?: number;
   baseUrl: string;
   source?: 'demo' | 'local';
+  hasBefore?: boolean;
   metrics?: {
     glbMb?: number;
     totalBundleMb?: number;

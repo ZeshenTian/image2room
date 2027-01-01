@@ -6,59 +6,11 @@
  * Edit + Recolor + Undo/Redo, AI Edit + Undo, and Regression Blacklist #1
  * (closing every collapsible drawer immediately returns WASD movement without clicking canvas).
  */
-import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { DIST_DIR, REPO_ROOT, launchBrowser, startStaticServer, startStudio } from './servers.mjs';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(__dirname, '../../..');
-const DIST_DIR = path.join(REPO_ROOT, 'apps/studio/dist');
 const OUT_DIR = path.join(REPO_ROOT, 'artifacts/e2e');
-const PLAYWRIGHT_ENTRY = path.join(REPO_ROOT, 'engine/node_tools/node_modules/playwright/index.mjs');
-
-const { chromium } = await import(PLAYWRIGHT_ENTRY);
-
-const MIME = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'application/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.glb': 'model/gltf-binary',
-  '.webp': 'image/webp',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.png': 'image/png',
-  '.svg': 'image/svg+xml',
-  '.txt': 'text/plain; charset=utf-8',
-};
-
-function startStaticServer(rootDir) {
-  return new Promise((resolve) => {
-    const server = http.createServer((req, res) => {
-      const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
-      // Simulate GitHub Pages: /api/* returns 404 HTML/empty
-      if (urlPath.startsWith('/api/')) {
-        res.writeHead(404, { 'Content-Type': 'text/plain' });
-        res.end('Not Found');
-        return;
-      }
-      let rel = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
-      let filePath = path.join(rootDir, rel);
-      if (!filePath.startsWith(rootDir) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
-        filePath = path.join(rootDir, 'index.html');
-      }
-      const ext = path.extname(filePath).toLowerCase();
-      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
-      fs.createReadStream(filePath).pipe(res);
-    });
-    server.listen(0, '127.0.0.1', () => {
-      const addr = server.address();
-      resolve({ server, port: addr.port });
-    });
-  });
-}
 
 function assert(cond, msg) {
   if (!cond) throw new Error(`E2E ASSERTION FAILED: ${msg}`);
@@ -68,12 +20,15 @@ async function waitLoaded(page) {
   await page.waitForFunction(() => {
     const dbg = window.__STUDIO_DEBUG__;
     return dbg && dbg.getState && !dbg.getState().loading && dbg.getSpec() !== null;
-  }, { timeout: 25000 });
+  }, undefined, { timeout: 45000 });
   await page.waitForTimeout(450);
 }
 
-async function measureFps(page, ms = 1100) {
-  await page.waitForTimeout(ms);
+async function measureFps(page) {
+  // Fill the rolling 90-frame window after all resources have arrived.
+  await page.evaluate(async () => {
+    for (let i = 0; i < 100; i++) await new Promise(requestAnimationFrame);
+  });
   return page.evaluate(() => window.__STUDIO_DEBUG__.getStats());
 }
 
@@ -102,19 +57,11 @@ async function verifyWASDAfterClose(page, openBtnSelector, panelKey) {
 fs.mkdirSync(OUT_DIR, { recursive: true });
 assert(fs.existsSync(path.join(DIST_DIR, 'index.html')), `Missing built dist at ${DIST_DIR}`);
 
-const { server: staticServer, port: staticPort } = await startStaticServer(DIST_DIR);
+
 const report = { staticMode: {}, localStudioMode: {}, drawersWasdM: {}, pass: false };
 
-const browser = await chromium.launch({
-  headless: true,
-  args: [
-    '--use-gl=angle',
-    '--use-angle=metal',
-    '--enable-webgl',
-    '--ignore-gpu-blocklist',
-    '--enable-unsafe-swiftshader=false',
-  ],
-});
+const browser = await launchBrowser();
+const { server: staticServer, port: staticPort } = await startStaticServer(DIST_DIR);
 
 try {
   // === 1. STATIC DEMO MODE E2E (GitHub Pages simulation) ===
@@ -127,7 +74,7 @@ try {
       const text = msg.text();
       // Ignore expected 404 network log from silent /api/health probe if Chromium logs it,
       // wait: in GitHub Pages static mode we prefer 0 JS errors; record any error carefully.
-      if (!/status of 404/i.test(text)) consoleErrors.push(text);
+      if (!(/status of 404/i.test(text) && msg.location().url.split('?')[0].endsWith('/api/health'))) consoleErrors.push(text);
     }
   });
   page.on('pageerror', (err) => pageErrors.push(String(err)));
@@ -246,36 +193,15 @@ try {
   await ctx.close();
 
   // === 2. LOCAL STUDIO MODE E2E (FastAPI + Dist) ===
-  const localPort = 8793;
-  const serverProc = spawn(
-    path.join(REPO_ROOT, '.venv/bin/python'),
-    ['-m', 'engine.pipeline.cli', 'studio', '--host', '127.0.0.1', '--port', String(localPort)],
-    { cwd: REPO_ROOT, stdio: 'pipe' }
-  );
+  const studio = await startStudio(path.join(OUT_DIR, 'workspace'));
   try {
-    // Wait for FastAPI /api/health
-    let healthy = false;
-    for (let i = 0; i < 40; i++) {
-      try {
-        const r = await fetch(`http://127.0.0.1:${localPort}/api/health`);
-        if (r.ok) {
-          healthy = true;
-          break;
-        }
-      } catch {
-        // retry
-      }
-      await new Promise((r) => setTimeout(r, 250));
-    }
-    assert(healthy, 'Local Studio FastAPI server failed to start');
-
     const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const page2 = await ctx2.newPage();
     const localErrors = [];
     page2.on('console', (m) => { if (m.type() === 'error') localErrors.push(m.text()); });
     page2.on('pageerror', (e) => localErrors.push(String(e)));
 
-    await page2.goto(`http://127.0.0.1:${localPort}/`, { waitUntil: 'domcontentloaded' });
+    await page2.goto(studio.url, { waitUntil: 'domcontentloaded' });
     await waitLoaded(page2);
     const localState = await page2.evaluate(() => window.__STUDIO_DEBUG__.getState());
     assert(localState.backendMode === 'local-studio', `Expected local-studio mode, got ${localState.backendMode}`);
@@ -288,7 +214,7 @@ try {
     report.localStudioMode = { ok: true, backendMode: localState.backendMode, roomsCount: localState.rooms.length };
     await ctx2.close();
   } finally {
-    serverProc.kill('SIGTERM');
+    studio.close();
   }
 
   report.pass = true;

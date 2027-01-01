@@ -1,6 +1,8 @@
 """Local photo-to-room build, refine, and rebake entry point."""
 import argparse
+import hashlib
 import json
+import math
 from pathlib import Path
 import subprocess
 import sys
@@ -10,9 +12,71 @@ from .geometry.lite_perspective import estimate
 from .layout_solver import solve_scene_layout
 from .providers.routing import enrich
 from .triage import inspect_views
+from .vlm.client import require_api_key
 
 ROOT = Path(__file__).resolve().parent
 NODE = ROOT.parent / "node_tools"
+
+
+def read_proposals(path: Path, photos: list[Path]) -> tuple[dict, bytes]:
+    """Validate reusable input before writing files or starting any service."""
+    try:
+        raw = path.read_bytes()
+        data = json.loads(raw.decode("utf-8"))
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"--reuse-proposals: cannot read {path.name} as UTF-8 JSON") from exc
+    if not isinstance(data, dict) or not isinstance(data.get("furniture_proposals", []), list):
+        raise ValueError("--reuse-proposals: expected a JSON object with a furniture_proposals array")
+    # Old, unbound VLM outputs and geometry-only inputs remain valid.
+    if "furniture_proposals" not in data and not data.get("geometry"):
+        raise ValueError("--reuse-proposals: missing furniture_proposals or geometry")
+    geometry = data.get("geometry", {})
+    if geometry is None and "source_image_sha256" not in data:
+        geometry = {}
+    try:
+        if not isinstance(geometry, dict) or not isinstance(geometry.get("openings", []), list):
+            raise ValueError
+        if not all(isinstance(op, dict) for op in geometry.get("openings", [])):
+            raise ValueError
+        for field in ("width_m", "depth_m", "height_m", "horizon_v"):
+            if field in geometry:
+                value = float(geometry[field])
+                if not math.isfinite(value) or (field != "horizon_v" and value <= 0):
+                    raise ValueError
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("--reuse-proposals: check geometry dimensions, horizon_v and openings") from exc
+    if "source_image_sha256" in data:
+        if len(photos) != 1 or data["source_image_sha256"] != hashlib.sha256(photos[0].read_bytes()).hexdigest():
+            raise ValueError("--reuse-proposals: photo does not match source_image_sha256. "
+                             "Use the original, unmodified example photo or matching annotations.")
+        if not data.get("furniture_proposals"):
+            raise ValueError("--reuse-proposals: missing furniture_proposals for the annotated photo")
+    ids = set()
+    for index, item in enumerate(data.get("furniture_proposals", [])):
+        error = f"--reuse-proposals: invalid furniture_proposals[{index}]"
+        if not isinstance(item, dict) or not all(
+            isinstance(item.get(key), str) and item[key].strip() for key in ("id", "category")
+        ):
+            raise ValueError(f"{error}: expected id and category")
+        if item["id"] in ids:
+            raise ValueError(f"{error}: duplicate id")
+        ids.add(item["id"])
+        try:
+            int(item.get("view_index") or 0)
+            for field, size in (("anchor_uv", 2), ("bbox_uv", 4), ("ground_uv", 2)):
+                if field == "ground_uv" and item.get(field) is None:
+                    continue
+                if not isinstance(item[field], list) or len(item[field]) < size:
+                    raise ValueError
+                if not all(math.isfinite(float(v)) for v in item[field][:size]):
+                    raise ValueError
+            for field in ("width", "depth", "height"):
+                value = float(item["estimated_dims_m"][field])
+                if not math.isfinite(value) or value <= 0:
+                    raise ValueError
+        except (KeyError, ValueError, TypeError, OverflowError) as exc:
+            raise ValueError(f"{error}: check view_index, anchor_uv, bbox_uv, ground_uv and estimated_dims_m") from exc
+    return data, raw
 
 
 def build(args):
@@ -20,12 +84,18 @@ def build(args):
     if args.geometry == "lite" and len(photos) != 1:
         raise ValueError("Use metric geometry to register multiple views")
     inspect_views(photos)
+    if args.reuse_proposals:
+        data, raw = read_proposals(args.reuse_proposals, photos)
+    else:
+        require_api_key()
+    if not args.dry_run_assets:
+        blender = discover()
     out = args.out.resolve()
     out.mkdir(exist_ok=True, parents=True)
     proposals = out / "proposals.json"
     if args.reuse_proposals:
-        src_prop = Path(args.reuse_proposals).resolve()
-        proposals.write_text(src_prop.read_text(encoding="utf-8"), encoding="utf-8")
+        if proposals.resolve() != args.reuse_proposals.resolve():
+            proposals.write_bytes(raw)
     else:
         subprocess.run(
             [
@@ -41,7 +111,7 @@ def build(args):
             ],
             check=True,
         )
-    data = json.loads(proposals.read_text(encoding="utf-8"))
+        data = json.loads(proposals.read_text(encoding="utf-8"))
     spec = out / "scene_spec.json"
     if args.geometry == "lite":
         layout, camera = estimate(photos[0], data)
@@ -71,8 +141,28 @@ def build(args):
     if args.dry_run_assets:
         print(json.dumps(report, indent=2))
         return
-    blender = discover()
     bake_scene(blender, spec, out, samples=args.bake_samples)
+
+
+def check_lightmaps(out: Path) -> None:
+    """A successful render process can still write an empty compositor result."""
+    from PIL import Image, ImageChops
+
+    maps = []
+    for tag in ("day", "evening"):
+        path = out / f"lightmap_{tag}.webp"
+        try:
+            with Image.open(path) as source:
+                image = source.convert("RGB")
+        except OSError as exc:
+            raise ValueError(f"Cannot decode {path.name}. Check the Blender bake output.") from exc
+        if not image.getbbox():
+            raise ValueError(f"{path.name} is black. Check Blender's compositor output and rebake.")
+        maps.append(image)
+    if maps[0].size != maps[1].size:
+        raise ValueError("Day and evening lightmaps differ in size. Rebake both maps.")
+    if not ImageChops.difference(*maps).getbbox():
+        raise ValueError("Day and evening lightmaps are identical. Check the lighting and rebake.")
 
 
 def bake_scene(blender, spec, out, samples: int = 48):
@@ -115,6 +205,7 @@ def bake_scene(blender, spec, out, samples: int = 48):
         out,
     )
     (out / f"lightmap_evening_1024_{samples}.webp").replace(out / "lightmap_evening.webp")
+    check_lightmaps(out)
     raw, final = out / "raw.glb", out / "room.glb"
     run_worker(
         blender,
@@ -210,6 +301,8 @@ def verify(args):
     cam = out / "camera.json"
     if not glb.is_file():
         raise FileNotFoundError(f"Missing {glb}")
+    if (out / "lightmap_evening.webp").exists():
+        check_lightmaps(out)
     results: dict[str, bool] = {}
 
     if (out / "room.blend").is_file() and not args.skip_gate1:
@@ -231,10 +324,8 @@ def verify(args):
                 glb,
                 "--lightmap",
                 lm,
-                "--camera-meta",
+                "--cam-meta",
                 cam,
-                "--viewer",
-                NODE / "viewer.html",
                 "--out-dir",
                 out / "gpu",
                 "--out-json",
@@ -265,7 +356,8 @@ def main():
     p.add_argument("--max-hero-items", type=int, default=None)
     p.add_argument("--no-studio-ref", action="store_true")
     p.add_argument("--dry-run-assets", action="store_true")
-    p.add_argument("--reuse-proposals", type=Path, default=None)
+    p.add_argument("--reuse-proposals", type=Path, default=None,
+                   help="Use existing photo annotations instead of online vision. Pair with --quality fast for local assets.")
     p.add_argument("--bake-samples", type=int, default=48)
     p.set_defaults(run=build)
 
@@ -310,7 +402,10 @@ def main():
     p.set_defaults(run=verify)
 
     args = parser.parse_args()
-    args.run(args)
+    try:
+        args.run(args)
+    except (ValueError, FileNotFoundError, RuntimeError) as exc:
+        parser.error(str(exc))
 
 
 if __name__ == "__main__":

@@ -241,15 +241,15 @@ def main() -> None:
     ap.add_argument("--out-blend", required=True)
     ap.add_argument(
         "--asset-dir",
-        default=os.environ.get("INTERIOR_ASSET_DIR", str(Path.home() / ".cache/interior-room-builder/cc0_assets")),
+        default=os.environ.get("INTERIOR_ASSET_DIR"),
         help="Optional directory with cached CC0 PBR textures & polyhaven_models/",
     )
     args = ap.parse_args(argv)
 
     t0 = time.monotonic()
     spec = json.loads(Path(args.scene_spec).read_text(encoding="utf-8"))
-    tex_root = Path(args.asset_dir).expanduser()
-    if not tex_root.is_dir():
+    tex_root = Path(args.asset_dir).expanduser() if args.asset_dir else None
+    if tex_root and not tex_root.is_dir():
         tex_root = None
 
     bpy.ops.wm.read_factory_settings(use_empty=True)

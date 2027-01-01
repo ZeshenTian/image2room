@@ -1,7 +1,9 @@
-import type { DrawerName, NLPreset, RoomEntry, StudioState } from '../types';
+import type { DrawerName, Furniture, NLPreset, RoomEntry, StudioState } from '../types';
 
 export interface HudCallbacks {
   onSelectRoom: (id: string) => void;
+  onSelectItem: (id: string | null) => void;
+  onPosition: (axis: 0 | 1, value: number) => void;
   onSetMode: (mode: 'walk' | 'edit') => void;
   onToggleDrawer: (drawer: DrawerName) => void;
   onCloseDrawer: () => void;
@@ -52,7 +54,8 @@ export class HudController {
   private beforeControls = document.getElementById('before-controls')!;
   private beforeSlider = document.getElementById('before-slider') as HTMLInputElement;
 
-  private selectedLabel = document.getElementById('selected-label')!;
+  private itemSelect = document.getElementById('selected-item') as HTMLSelectElement;
+  private positionFields = ['position-x', 'position-y'].map(id => document.getElementById(id) as HTMLInputElement);
   private btnUndo = document.getElementById('btn-undo') as HTMLButtonElement;
   private btnRedo = document.getElementById('btn-redo') as HTMLButtonElement;
   private btnDelete = document.getElementById('btn-delete-item') as HTMLButtonElement;
@@ -86,8 +89,9 @@ export class HudController {
     this.bindMobileJoystick();
   }
 
-  setBeforeImageSrc(url: string): void {
-    this.beforeImage.src = url;
+  setBeforeImageSrc(url: string | null): void {
+    if (url) this.beforeImage.src = url;
+    else this.beforeImage.removeAttribute('src');
   }
 
   setNLStatus(msg: string): void {
@@ -108,7 +112,7 @@ export class HudController {
   }
 
   /** Single centralized UI synchronization function from StudioState. */
-  syncUI(state: StudioState): void {
+  syncUI(state: StudioState, furniture: Furniture[]): void {
     this.root.dataset.mode = state.interactionMode;
     this.root.dataset.backend = state.backendMode;
 
@@ -126,6 +130,7 @@ export class HudController {
     this.lightMixSlider.value = String(pct);
     this.lightMixVal.textContent = `${pct}%`;
 
+    this.btnBefore.disabled = activeRoom?.hasBefore === false;
     this.btnBefore.classList.toggle('is-active', state.beforeActive);
     this.btnBefore.setAttribute('aria-pressed', String(state.beforeActive));
     this.beforeLayer.hidden = !state.beforeActive;
@@ -145,7 +150,16 @@ export class HudController {
     this.btnNL.classList.toggle('is-active', state.openDrawer === 'nl');
     this.btnStudio.classList.toggle('is-active', state.openDrawer === 'studio');
 
-    this.selectedLabel.textContent = state.selectedId || 'Click furniture';
+    const options = this.itemSelect.options;
+    if (options.length !== furniture.length + 1 || furniture.some((f, i) => options[i + 1].value !== f.id)) {
+      this.itemSelect.replaceChildren(new Option('Select an item', ''), ...furniture.map(f => new Option(f.id, f.id)));
+    }
+    const selected = furniture.find(f => f.id === state.selectedId);
+    this.itemSelect.value = selected?.id ?? '';
+    this.positionFields.forEach((field, axis) => {
+      field.disabled = !selected;
+      field.value = selected ? String(selected.position_world_m[axis]) : '';
+    });
     this.btnUndo.disabled = !state.canUndo;
     this.btnRedo.disabled = !state.canRedo;
     this.btnDelete.disabled = !state.selectedId;
@@ -177,7 +191,12 @@ export class HudController {
       btn.className = `room-item${r.id === activeId ? ' is-active' : ''}`;
       btn.dataset.roomId = r.id;
       const meta = r.metrics?.glbMb ? `${r.metrics.glbMb.toFixed(1)} MB` : r.source === 'local' ? 'Local' : '';
-      btn.innerHTML = `<span>${r.title}</span><span class="room-meta">${meta}</span>`;
+      const title = document.createElement('span');
+      title.textContent = r.title;
+      const detail = document.createElement('span');
+      detail.className = 'room-meta';
+      detail.textContent = meta;
+      btn.append(title, detail);
       btn.addEventListener('click', () => this.cb.onSelectRoom(r.id));
       this.roomsList.appendChild(btn);
     }
@@ -196,6 +215,13 @@ export class HudController {
   }
 
   private bindEvents(): void {
+    this.itemSelect.addEventListener('change', () => this.cb.onSelectItem(this.itemSelect.value || null));
+    this.positionFields.forEach((field, axis) => {
+      field.addEventListener('change', () => this.cb.onPosition(axis === 0 ? 0 : 1, field.valueAsNumber));
+      field.addEventListener('keydown', e => {
+        if (e.key === 'Enter') field.blur();
+      });
+    });
     this.btnRooms.addEventListener('click', () => this.cb.onToggleDrawer('rooms'));
     this.btnWalk.addEventListener('click', () => this.cb.onSetMode('walk'));
     this.btnEdit.addEventListener('click', () => this.cb.onSetMode('edit'));

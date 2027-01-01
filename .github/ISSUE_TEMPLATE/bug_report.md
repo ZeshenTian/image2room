@@ -1,20 +1,23 @@
 ---
 name: Bug report
-about: Report a bug in image2room CLI, Blender worker, or Web Studio
+about: Report a reproducible CLI, Blender or Studio problem with public data
 title: "[Bug] "
 labels: bug
 ---
 
-## Summary
-Describe what happened vs. what you expected.
+For a vulnerability, follow [private reporting](https://github.com/ZeshenTian/image2room/blob/main/SECURITY.md).
+Never include home photos, room exports, credentials, full environment dumps or unredacted logs.
+
+## Reproduction
+- Revision or version and sample ID (for example, `first-room`)
+- Failing step from the [runbook](https://github.com/ZeshenTian/image2room/blob/main/RUNBOOK.md)
+- Exact command with paths and identifiers removed, or the buttons you clicked
+- Expected result and actual result
 
 ## Environment
-- OS & CPU/GPU:
-- Python version:
-- Node.js version:
-- Blender version:
+- OS and architecture, Python, Node, npm and Blender versions
+- Browser version, GPU renderer and viewport for viewer problems
+- Local Studio or static preview, relevant gate number and `gate_pass`
 
-## Steps to Reproduce
-1. Command or UI action:
-2. Input type (single photo / multi-view 3-8 photos):
-3. Relevant log excerpt (never paste API keys):
+## Evidence
+Include the shortest redacted excerpt that shows the failure. Use public example data only.

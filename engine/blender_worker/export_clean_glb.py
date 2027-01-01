@@ -90,6 +90,10 @@ def main() -> None:
     out_glb.parent.mkdir(parents=True, exist_ok=True)
 
     t0 = time.monotonic()
+    # Meshopt runs in the Node worker. Blender 4.2 has no such export option.
+    options = {}
+    if "export_meshopt_compression_enable" in bpy.ops.export_scene.gltf.get_rna_type().properties:
+        options["export_meshopt_compression_enable"] = False
     bpy.ops.export_scene.gltf(
         filepath=str(out_glb),
         export_format="GLB",
@@ -100,7 +104,7 @@ def main() -> None:
         export_materials="EXPORT",
         export_image_format=args.format,
         export_image_quality=args.quality,
-        export_meshopt_compression_enable=False,
+        **options,
     )
     elapsed = round(time.monotonic() - t0, 3)
 
@@ -110,7 +114,7 @@ def main() -> None:
         "format": args.format,
         "elapsed_sec": elapsed,
         "exported_meshes": len(export_objs),
-        "out_glb": str(out_glb),
+        "out_glb": out_glb.name,
         "bytes": out_glb.stat().st_size,
         "camera_main": cam_meta,
     }

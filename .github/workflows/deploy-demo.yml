@@ -1,8 +1,6 @@
 name: Deploy Web Studio Demo to GitHub Pages
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -16,9 +14,13 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Require cleared demo assets before publishing
+        run: python3 scripts/audit_assets.py --require-clear
 
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
@@ -27,7 +29,7 @@ jobs:
 
       - name: Install and build Web Studio
         run: |
-          npm --prefix apps/studio install --no-audit --no-fund
+          npm --prefix apps/studio ci --no-audit --no-fund
           npm --prefix apps/studio run build
 
       - name: Configure Pages
